@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "infinite-fusion",
+  "title": "Pokémon Infinite Fusion",
+  "alt": [
+    "Infinite Fusion",
+    "PIF"
+  ],
+  "authors": [],
+  "description": "Stand-alone PC fan game (RPG Maker XP / Pokémon Essentials). Not a ROM patch.",
+  "platform": "pc",
+  "base_game": null,
+  "engine": "rpgmaker-xp",
+  "region": null,
+  "languages": [],
+  "status": "active",
+  "completion": "unknown",
+  "tags": [
+    "fangame"
+  ],
+  "links": [
+    {
+      "kind": "official",
+      "url": "https://github.com/infinitefusion",
+      "label": "Official GitHub organization",
+      "provider": "manual"
+    },
+    {
+      "kind": "discord",
+      "url": "https://discord.gg/infinitefusion",
+      "label": "Discord",
+      "provider": "manual"
+    }
+  ],
+  "versions": [
+    {
+      "version": "unknown",
+      "channel": "stable",
+      "date": null,
+      "changelog": null,
+      "changelog_url": null,
+      "save_compat": "unknown",
+      "save_compat_notes": null,
+      "save_compat_source": null,
+      "migration": null,
+      "variants": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "default": true,
+          "install": {
+            "type": "standalone",
+            "engine": "rpgmaker-xp",
+            "url": null,
+            "sha256": null,
+            "size": null,
+            "marker": "Game.exe"
+          }
+        }
+      ],
+      "verified": false,
+      "provider": "manual",
+      "notes": "Distributed as a git branch (infinitefusion-e18, branch 'releases'), not an archive URL, so it is not installable. Exact public version number not confirmed."
+    }
+  ],
+  "runtime": {
+    "recommended": null,
+    "compat": [
+      {
+        "runtime": "mkxp",
+        "status": "unsupported",
+        "notes": "Windows-only game (Game.exe; runs on mkxp with bundled Ruby DLLs). Not confirmed to run on Switch homebrew.",
+        "tested": null
+      }
+    ],
+    "known_issues": []
+  },
+  "sources": [
+    {
+      "provider": "manual",
+      "url": "https://github.com/infinitefusion",
+      "external_id": "infinite-fusion"
+    }
+  ],
+  "last_verified": null
+}

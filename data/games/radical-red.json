@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "radical-red",
+  "title": "Pokémon Radical Red",
+  "alt": [
+    "Radical Red"
+  ],
+  "authors": [
+    "soupercell"
+  ],
+  "description": "Difficulty-focused FireRed ROM hack with a 'Gen 9' roster, updated battle mechanics and quality-of-life changes. Distributed as a UPS patch by its developers.",
+  "platform": "gba",
+  "base_game": "pokemon-firered",
+  "engine": "rom-patch",
+  "region": "USA",
+  "languages": [
+    "en"
+  ],
+  "status": "active",
+  "completion": "complete",
+  "tags": [
+    "difficulty"
+  ],
+  "links": [
+    {
+      "kind": "official",
+      "url": "https://patch.radicalred.net/",
+      "label": "Official patcher page",
+      "provider": "manual"
+    },
+    {
+      "kind": "forum",
+      "url": "https://www.pokecommunity.com/threads/437688/",
+      "label": "PokéCommunity release thread",
+      "provider": "manual"
+    }
+  ],
+  "versions": [
+    {
+      "version": "4.1",
+      "channel": "stable",
+      "date": null,
+      "changelog": null,
+      "changelog_url": null,
+      "save_compat": "unknown",
+      "save_compat_notes": "No official statement found; back up your .sav before updating.",
+      "save_compat_source": null,
+      "migration": null,
+      "variants": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "default": true,
+          "install": {
+            "type": "patch",
+            "base_roms": [
+              "pokemon-firered-usa-rev0"
+            ],
+            "steps": [
+              {
+                "format": "ups",
+                "url": "https://patch.radicalred.net/patches/4.1.zip",
+                "archive_member": "4.1.ups",
+                "sha256": "0413e4c4072fe03e909c65d737d94ef1bb30b91ef8c1b673c5b3e8c22e85102a",
+                "size": 12544235
+              }
+            ],
+            "output_sha1": null,
+            "output_ext": "gba"
+          }
+        }
+      ],
+      "verified": true,
+      "provider": "manual",
+      "notes": "Release date unknown (the zip's server upload time is 2024-03-22, not necessarily the release date). Base ROM confirmed by the patch itself (run `verify`). Verified: UPS footer source CRC32 dd88761c == declared base ROM pokemon-firered-usa-rev0; patch CRC32 ok; sha256 0413e4c4072f..., 12544235 bytes."
+    }
+  ],
+  "runtime": {
+    "recommended": "retroarch:mgba",
+    "compat": [
+      {
+        "runtime": "retroarch:mgba",
+        "status": "untested",
+        "notes": "Generic GBA core; not tested with this hack.",
+        "tested": null
+      }
+    ],
+    "known_issues": []
+  },
+  "sources": [
+    {
+      "provider": "manual",
+      "url": "https://patch.radicalred.net/",
+      "external_id": "radical-red"
+    }
+  ],
+  "last_verified": null
+}

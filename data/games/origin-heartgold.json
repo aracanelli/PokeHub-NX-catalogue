@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "origin-heartgold",
+  "title": "Pokémon Origin HeartGold",
+  "alt": [
+    "Origin HeartGold"
+  ],
+  "authors": [],
+  "description": "HeartGold ROM hack with an English translation released via r/PokemonROMhacks. Patch is not directly downloadable here; install from a patch file you obtain yourself.",
+  "platform": "nds",
+  "base_game": "pokemon-heartgold",
+  "engine": "rom-patch",
+  "region": "USA",
+  "languages": [
+    "en"
+  ],
+  "status": "unknown",
+  "completion": "unknown",
+  "tags": [
+    "translation"
+  ],
+  "links": [
+    {
+      "kind": "forum",
+      "url": "https://www.reddit.com/r/PokemonROMhacks/comments/1wtmzwa/origin_heartgold_translated/",
+      "label": "Translation release post (Reddit)",
+      "provider": "manual"
+    }
+  ],
+  "versions": [
+    {
+      "version": "unknown",
+      "channel": "stable",
+      "date": null,
+      "changelog": null,
+      "changelog_url": null,
+      "save_compat": "unknown",
+      "save_compat_notes": null,
+      "save_compat_source": null,
+      "migration": null,
+      "variants": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "default": true,
+          "install": {
+            "type": "manual",
+            "base_roms": [
+              "pokemon-heartgold-usa"
+            ],
+            "format": null,
+            "instructions_url": "https://www.reddit.com/r/PokemonROMhacks/comments/1wtmzwa/origin_heartgold_translated/",
+            "expected_patch_sha256": null
+          }
+        }
+      ],
+      "verified": false,
+      "provider": "manual",
+      "notes": "UNVERIFIED: base ROM (HeartGold USA) is presumed and is not stated by any source read; version and patch format unknown. Confirm with the translator's post before relying on this."
+    }
+  ],
+  "runtime": {
+    "recommended": null,
+    "compat": [],
+    "known_issues": []
+  },
+  "sources": [
+    {
+      "provider": "manual",
+      "url": "https://www.reddit.com/r/PokemonROMhacks/comments/1wtmzwa/origin_heartgold_translated/",
+      "external_id": "origin-heartgold"
+    }
+  ],
+  "last_verified": null
+}

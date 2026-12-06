@@ -1,0 +1,49 @@
+# PokéHub NX catalogue pipeline
+
+Builds the static JSON catalogue (`catalogue/v1/`) consumed by the Switch client. Contract: `docs/CATALOGUE_SCHEMA.md`;
+JSON Schemas (authoritative, enforced before every write): `schema/*.schema.json`. Python 3.10+, deps: `jsonschema` (+ `pytest`).
+
+```
+pip install -r requirements.txt
+cd catalogue
+python -m pytest -q                                   # fully offline
+python -m pokehub_catalogue build --out dist --offline            # manual + base_roms only
+python -m pokehub_catalogue build --out dist --previous https://<owner>.github.io/<repo>/catalogue/v1/
+python -m pokehub_catalogue build --out dist --previous dist --providers manual,pokesmith --max-pages 40
+python -m pokehub_catalogue verify --game radical-red [--write]   # downloads the patch (<= 64 MB), checks UPS/BPS base CRC32
+```
+
+Flags: `--providers a,b`, `--offline` (skips network providers), `--full-refresh`, `--max-pages N` (PokeSmith page cap),
+`--enable-sheets-seed` / `--sheets-csv file.csv` (stale one-time seed, off by default). Logs are JSON lines on stderr.
+
+## Output (`dist/catalogue/v1/`)
+`manifest.json`, `index.json`, `base_roms.json`, `games/<id>.json`, plus `changes.json` (added / updated / removed / stale vs previous).
+Built in a temp dir, validated, then swapped in by rename. The replaced catalogue stays in `dist/.catalogue-v1.previous`
+(dotfile, not deployed). If validation fails nothing is replaced.
+
+## Failure policy
+* A provider that fails (or is skipped) keeps the records it contributed to the previous catalogue (rebuilt from field-level
+  provenance); manifest records `status: error|skipped` and keeps its last `last_success`.
+* A game absent from every source while all its providers succeeded is kept one more run with `"stale": true`, then removed.
+* A previous catalogue that is partially unreadable aborts the build (never publish with games silently dropped). A 404 on the manifest means first run.
+
+## Merging
+Same platform and base game required (unknown = wildcard only for exact/normalized title matches). Titles that differ by an edition/fork marker
+(Redux, Remake, Plus, DX, Translation, Hard, Easy, Version...) or a sequel number never merge. Order: `overrides.json` force-merge, official URL,
+normalized title/alt title, fuzzy (difflib >= 0.93, same non-null platform and base). Conflicts: override > manual > developer > pokesmith > sheets_seed.
+`data/overrides.json`: `{"force_merge": [["manual:a","pokesmith:b"]], "force_split": [[...]], "fields": {"<game id>": {"description": "..."}}}`
+(refs are `provider:external_id`).
+
+## Add a manual game
+Create `data/games/<id>.json` in the full `games/<id>.json` shape (copy `radical-red.json`). `id` is the lowercase slug without the "Pokémon" prefix.
+Rules: never invent versions/URLs/checksums (use `null`/`"unknown"` plus a `notes`); `versions` newest first; `save_compat` is `unknown` unless
+documented; URLs must be `https://`; use `install.type: "manual"` when the patch is not directly downloadable. For patch games run
+`python -m pokehub_catalogue verify --game <id> --write` to fill sha256/size and confirm the base ROM from the patch footer. Base ROM ids come from `data/base_roms.json`
+(SHA-1 verified from pret; CRC32 from HackDex's table is flagged in `crc32_source`).
+
+## Add a provider
+1. `pokehub_catalogue/providers/<name>.py`: class with `id`, `reliability`, `rate_limit_s`, `network`, `fetch(ctx) -> list[RawGame]`
+   (`RawGame.data` uses contract field names; set `external_id` stable). Use `ctx.http.get()` only: it enforces https, robots.txt, the User-Agent,
+   per-host rate limit, retries with backoff, timeouts, and the request cap. Respect `ctx.max_pages`.
+2. Register it in `providers/__init__.py: registry()`; add its reliability to `model.RELIABILITY`; document it in `providers/README.md`.
+3. Add offline fixtures and tests (see `tests/test_providers.py`). Do not add sites that forbid automated access (see `providers/README.md`).
