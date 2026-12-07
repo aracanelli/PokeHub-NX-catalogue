@@ -50,7 +50,7 @@ def test_pokesmith_fetch_polite():
     assert "versions" not in c.data and "links" not in c.data      # metadata only
     assert raws["celias"].data["title"] == "Celia's Stupid Romhack"   # page 404 -> falls back to feed title
     assert http.sleeps and min(http.sleeps) >= 1.0                   # >= 1s between requests
-    assert all(h["User-Agent"].startswith("PokeHubNX-CatalogueBot/0.1 (+https://github.com/aracanelli/PokeHub-NX)")
+    assert all(h["User-Agent"].startswith("PokeHubNX-CatalogueBot/0.1 (+https://github.com/aracanelli/PokeHub-NX-catalogue)")
                for _, h in http.net.calls)
     assert http.net.calls[0][0].endswith("/robots.txt")
 

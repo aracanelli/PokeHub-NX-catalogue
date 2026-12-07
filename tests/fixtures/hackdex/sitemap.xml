@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://www.hackdex.app/</loc><lastmod>2026-12-06T00:00:00.000Z</lastmod></url>
+<url><loc>https://www.hackdex.app/discover</loc><lastmod>2026-12-06T00:00:00.000Z</lastmod></url>
+<url><loc>https://www.hackdex.app/hack/synthetic-quest</loc><lastmod>2026-12-01T10:00:00.000Z</lastmod></url>
+<url><loc>https://www.hackdex.app/hack/mystery-base</loc><lastmod>2026-11-20T10:00:00.000Z</lastmod></url>
+<url><loc>https://www.hackdex.app/hack/gone</loc><lastmod>2026-11-01T10:00:00.000Z</lastmod></url>
+<url><loc>https://evil.example/hack/other-host</loc><lastmod>2026-11-01</lastmod></url>
+</urlset>

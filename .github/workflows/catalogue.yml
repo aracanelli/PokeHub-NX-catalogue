@@ -1,0 +1,58 @@
+name: catalogue
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      full_refresh:
+        description: "Ignore cached provider fields and raise the page-fetch cap"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Tests (offline)
+        run: python -m pytest -q
+      - name: Build catalogue
+        env:
+          PREVIOUS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/catalogue/v1/
+          FULL_REFRESH: ${{ inputs.full_refresh && '--full-refresh' || '' }}
+        # A 404 on the live manifest (first run) is tolerated; any other previous-fetch failure aborts the build
+        # so a transient outage can never publish a catalogue with games dropped.
+        run: python -m pokehub_catalogue build --out dist --previous "$PREVIOUS_URL" $FULL_REFRESH
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

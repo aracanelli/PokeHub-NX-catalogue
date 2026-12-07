@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /_next/
+Disallow: /api/
+Disallow: /account/
+Disallow: /auth/
+Disallow: /roms/
+Sitemap: https://www.hackdex.app/sitemap.xml

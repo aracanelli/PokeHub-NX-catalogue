@@ -33,6 +33,7 @@ class FakeSmith(Provider):
 
 
 def run(out, data_dir, smith, previous=None, **kw):
+    kw.setdefault("provider_ids", ["manual", "pokesmith"])
     return build(out=out, previous=previous, data_dir=data_dir, now=kw.pop("now", T0),
                  providers={"manual": ManualProvider(), "pokesmith": smith}, **kw)
 

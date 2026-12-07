@@ -41,11 +41,12 @@ class Provider:
 
 
 def registry() -> dict[str, Provider]:
+    from .hackdex import HackdexProvider
     from .manual import ManualProvider
     from .pokesmith import PokesmithProvider
     from .sheets_seed import SheetsSeedProvider
-    return {p.id: p for p in (ManualProvider(), PokesmithProvider(), SheetsSeedProvider())}
+    return {p.id: p for p in (ManualProvider(), HackdexProvider(), PokesmithProvider(), SheetsSeedProvider())}
 
 
 # Enabled by default (sheets_seed is opt-in).
-DEFAULT_PROVIDERS = ["manual", "pokesmith"]
+DEFAULT_PROVIDERS = ["manual", "hackdex", "pokesmith"]
