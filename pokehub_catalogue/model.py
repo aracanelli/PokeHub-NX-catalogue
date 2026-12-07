@@ -5,8 +5,8 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
-# Source reliability: manual > developer > hackdex > pokesmith > sheets. "override" (overrides.json) beats all.
-RELIABILITY = {"override": 1000, "manual": 100, "developer": 80, "hackdex": 60, "pokesmith": 50, "sheets_seed": 20}
+# Source reliability: manual > developer > hackdex > pokesmith > pokepatched > sheets. "override" (overrides.json) beats all.
+RELIABILITY = {"override": 1000, "manual": 100, "developer": 80, "hackdex": 60, "pokesmith": 50, "pokepatched": 40, "sheets_seed": 20}
 
 # Fields where the highest-reliability non-empty value wins.
 SCALAR_FIELDS = [

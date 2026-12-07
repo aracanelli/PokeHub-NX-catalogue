@@ -15,7 +15,7 @@ def main(argv=None) -> int:
     b = sub.add_parser("build", help="build and publish the catalogue")
     b.add_argument("--out", default="dist")
     b.add_argument("--previous", help="previous catalogue: directory or https URL of catalogue/v1/ (404 tolerated)")
-    b.add_argument("--providers", help="comma list; default manual,pokesmith")
+    b.add_argument("--providers", help="comma list; default manual,hackdex,pokesmith,pokepatched")
     b.add_argument("--offline", action="store_true", help="skip network providers (previous data is reused)")
     b.add_argument("--full-refresh", action="store_true", help="ignore cached provider fields; raise page cap")
     b.add_argument("--max-pages", type=int, default=40, help="hard cap on per-game page fetches per run")

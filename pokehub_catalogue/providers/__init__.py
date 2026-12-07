@@ -26,7 +26,11 @@ class FetchContext:
         for rec in self.previous.values():
             for s in rec.get("sources", []):
                 if s.get("provider") == provider and s.get("external_id") == external_id:
-                    return {f: rec[f] for f, p in rec.get("provenance", {}).items() if p == provider and f in rec}
+                    out = {f: rec[f] for f, p in rec.get("provenance", {}).items() if p == provider and f in rec}
+                    links = [l for l in rec.get("links") or [] if l.get("provider") == provider]
+                    if links:                 # links are unioned, so they carry their provider, not provenance
+                        out["links"] = links
+                    return out
         return {}
 
 
@@ -43,10 +47,12 @@ class Provider:
 def registry() -> dict[str, Provider]:
     from .hackdex import HackdexProvider
     from .manual import ManualProvider
+    from .pokepatched import PokepatchedProvider
     from .pokesmith import PokesmithProvider
     from .sheets_seed import SheetsSeedProvider
-    return {p.id: p for p in (ManualProvider(), HackdexProvider(), PokesmithProvider(), SheetsSeedProvider())}
+    return {p.id: p for p in (ManualProvider(), HackdexProvider(), PokesmithProvider(), PokepatchedProvider(),
+                              SheetsSeedProvider())}
 
 
 # Enabled by default (sheets_seed is opt-in).
-DEFAULT_PROVIDERS = ["manual", "hackdex", "pokesmith"]
+DEFAULT_PROVIDERS = ["manual", "hackdex", "pokesmith", "pokepatched"]

@@ -2,7 +2,7 @@
 
 Interface: a class with `id`, `reliability`, `rate_limit_s`, `network`, and `fetch(ctx) -> list[RawGame]`
 (see `__init__.py`). Register it in `registry()`. Conflicts are decided by reliability:
-override > manual (100) > developer (80) > hackdex (60) > pokesmith (50) > sheets_seed (20).
+override > manual (100) > developer (80) > hackdex (60) > pokesmith (50) > pokepatched (40) > sheets_seed (20).
 
 ## Implemented
 
@@ -12,6 +12,7 @@ override > manual (100) > developer (80) > hackdex (60) > pokesmith (50) > sheet
 | `base_roms` | n/a | n/a | no | `data/base_roms.json` -> `base_roms.json` (not a game provider) |
 | `hackdex` | 60 | >= 1 req/s | yes | `sitemap.xml` + capped `/hack/<slug>` Open Graph fields; link + manual install; stops on bot checkpoint |
 | `pokesmith` | 50 | >= 1 req/s | yes | `feed.xml` + `sitemap-hacks.xml` + capped page fetches; robots enforced at runtime; metadata/links only |
+| `pokepatched` | 40 | >= 1 req/s | yes | `sitemap-0.xml` + capped `/hacks/<slug>/` JSON-LD; ROM hacks only; creator-host download links only (file hosts and ROM-looking files dropped); no install |
 | `sheets_seed` | 20 | >= 1 req/s | yes | opt-in (`--enable-sheets-seed`), stale one-time seed; prefer `--sheets-csv <file>` |
 
 ## Not implemented (link-only / permission pending)
