@@ -35,6 +35,7 @@ jobs:
         run: python -m pytest -q
       - name: Build catalogue
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           PREVIOUS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/catalogue/v1/
           FULL_REFRESH: ${{ inputs.full_refresh && '--full-refresh' || '' }}
         # A 404 on the live manifest (first run) is tolerated; any other previous-fetch failure aborts the build

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -33,10 +34,19 @@ class Response:
         return self.body.decode("utf-8", errors="replace")
 
 
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        old, new = urlsplit(req.full_url), urlsplit(newurl)
+        if redirected is not None and (old.scheme, old.netloc) != (new.scheme, new.netloc):
+            redirected.remove_header("Authorization")
+        return redirected
+
+
 def urllib_opener(url: str, timeout: float, max_bytes: int, headers: dict):
     req = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.build_opener(SafeRedirect()).open(req, timeout=timeout) as r:
             body = r.read(max_bytes + 1)
             return r.status, {k.lower(): v for k, v in r.headers.items()}, body
     except urllib.error.HTTPError as e:  # 4xx/5xx are statuses, not exceptions
@@ -70,6 +80,11 @@ class Http:
     def _raw_get(self, url: str, interval: float) -> Response:
         host = urlsplit(url).netloc
         headers = {"User-Agent": self.user_agent, "Accept": "*/*"}
+        # The Actions token is never sent to patch hosts, scraped sites or Pages.
+        if urlsplit(url).scheme == "https" and host == "api.github.com":
+            token = os.environ.get("GITHUB_TOKEN", "").strip()
+            if token:
+                headers["Authorization"] = "Bearer " + token
         last_err = "unknown"
         for attempt in range(self.retries + 1):
             if self.requests >= self.max_requests:
@@ -103,6 +118,8 @@ class Http:
             try:
                 r = self._raw_get(origin + "/robots.txt", self.min_interval)
                 if r.status in (401, 403):
+                    log("robots_denied", level="warn", url=origin + "/robots.txt", status=r.status,
+                        rate_limit_remaining=r.headers.get("x-ratelimit-remaining"))
                     rp.disallow_all = True
                 elif r.status >= 400:
                     rp.parse([])            # 404 etc.: no rules

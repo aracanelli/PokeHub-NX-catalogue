@@ -226,6 +226,16 @@ def build(*, out: Path, previous: str | None, provider_ids: list[str] | None = N
     games: list[Game] = merge(raws, ovr, prev_ids)
     records = {g.id: g.to_record() for g in games}
 
+    # A newly reviewed creator must not silently become link-only after its first fetch fails.
+    creators = data_dir / "developers.json"
+    if not offline and "developer" in wanted and creators.exists():
+        for creator in json.loads(creators.read_text(encoding="utf-8")):
+            found = [rec for rec in records.values() if any(
+                s.get("provider") == "developer" and s.get("external_id") == creator["id"]
+                for s in rec.get("sources", []))]
+            if not any(any(v.get("verified") and v.get("version") != "unknown" for v in rec.get("versions", [])) for rec in found):
+                raise ValidationError(f"missing verified creator release: {creator['id']}; keeping published catalogue")
+
     # Games that vanished from every source while all their providers succeeded: one extra run as stale.
     stale_ids, dropped = [], []
     for gid, rec in prev_games.items():
