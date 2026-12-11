@@ -1,4 +1,4 @@
-"""HackDex (https://www.hackdex.app): sitemap + (capped) public /hack/<slug> pages, Open Graph metadata only.
+"""HackDex (https://www.hackdex.app): sitemap + capped public pages, Open Graph and CreativeWork JSON-LD.
 
 Permission: the project owner states Rax Labs holds HackDex's written permission for automated catalogue
 access (2026-12-06; document held by the owner, not in this repo). Without that, ToS s.8 forbids this provider.
@@ -16,11 +16,13 @@ Page markup source (MIT): github.com/Hackdex-App/hackdex-website, src/app/hack/[
 from __future__ import annotations
 
 import re
+import json
 from urllib.parse import urlsplit
 
 from ..http import HttpError
 from ..log import log
 from ..model import RELIABILITY, RawGame
+from ..versioning import is_prerelease
 from . import FetchContext, Provider
 from .base_roms import load_base_roms
 from .pokesmith import _meta, _xml
@@ -96,6 +98,20 @@ def parse_page(page: str) -> dict:
     img = _meta(page, "og:image")
     if img and img.startswith("https://"):
         out["cover"] = img
+    # HackDetailView publishes the current display version as CreativeWork JSON-LD.
+    for block in re.findall(r'<script\b[^>]*type=[\"\x27]application/ld\+json[\"\x27][^>]*>(.*?)</script\s*>', page, re.S | re.I):
+        try:
+            item = json.loads(block)
+        except ValueError:
+            continue
+        if not isinstance(item, dict) or item.get("@type") != "CreativeWork" or not out.get("title") or item.get("name") != out["title"]:
+            continue
+        version = item.get("version")
+        if isinstance(version, str) and re.fullmatch(r"v?\d+(?:\.\d+)*(?:[-.][A-Za-z0-9.-]+)?", version.strip()):
+            out["version"] = version.strip().removeprefix("v")
+        base = item.get("isBasedOn")
+        if isinstance(base, dict) and isinstance(base.get("name"), str):
+            out["base_name"] = base["name"]
     return {k: v for k, v in out.items() if v}
 
 
@@ -106,7 +122,9 @@ def to_record(slug: str, url: str, page: dict, roms_by_sha1: dict) -> dict:
     if rom:
         data["platform"], data["base_game"] = rom["platform"], rom["game"]
         data["versions"] = [{
-            "version": "unknown", "channel": "stable", "date": None, "changelog": None, "changelog_url": None,
+            "version": page.get("version", "unknown"),
+            "channel": "prerelease" if is_prerelease(page.get("version", "unknown")) else "stable",
+            "date": None, "changelog": None, "changelog_url": None,
             "save_compat": "unknown", "save_compat_notes": None, "save_compat_source": None, "migration": None,
             "variants": [{"id": "standard", "label": "Standard", "default": True, "install": {
                 "type": "manual", "base_roms": [rom["id"]], "format": None, "instructions_url": url,
@@ -141,9 +159,12 @@ class HackdexProvider(Provider):
         def stale(e):
             p = prev[e["slug"]]
             return not p or (e["lastmod"] or "") > (p.get("updated") or "")
-        todo = sorted((e for e in entries if stale(e)), key=lambda e: e["lastmod"] or "", reverse=True)
+        priority = sorted((e for e in entries if stale(e)), key=lambda e: e["lastmod"] or "", reverse=True)
+        by_url = {e["url"]: e for e in entries}
+        todo = ctx.refresh_urls(list(by_url), [e["url"] for e in priority])
         pages: dict[str, dict] = {}
-        for e in todo[: ctx.max_pages]:
+        for url in todo:
+            e = by_url[url]
             try:
                 pages[e["slug"]] = parse_page(self._ok(http.get(e["url"], min_interval=interval)).text())
             except HttpError as ex:

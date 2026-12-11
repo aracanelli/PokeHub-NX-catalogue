@@ -48,6 +48,26 @@ def test_cached_patch_still_refreshes_release_notes(tmp_path):
     assert not any("/releases/download/" in u for u, _ in http.net.calls)
 
 
+def test_new_release_keeps_verified_history_and_reports_an_update(tmp_path):
+    from pokehub_catalogue.versioning import update_available
+    game, base, release, routes = setup(tmp_path)
+    first = DeveloperProvider().fetch_game(FetchContext(http=make_http(routes)), game, base)
+    previous = {"test": {**first.data, "provenance": {"versions": "developer"},
+                           "sources": [{"provider": "developer", "external_id": "test"}]}}
+    old_url = release["assets"][0]["browser_download_url"]
+    release["tag_name"] = "v2.1"
+    release["html_url"] = release["html_url"].replace("v2.0", "v2.1")
+    new_url = old_url.replace("v2.0", "v2.1")
+    release["assets"][0]["browser_download_url"] = new_url
+    routes[new_url] = routes[old_url]
+    routes["https://api.github.com/repos/creator/test/releases?per_page=10"] = (200, json.dumps([release]))
+    fresh = DeveloperProvider().fetch_game(FetchContext(http=make_http(routes), previous=previous), game, base)
+    versions = fresh.data["versions"]
+    assert [v["version"] for v in versions] == ["2.1", "2.0"]
+    assert update_available(versions, "2.0") is True
+    assert update_available(versions, "2.1") is False
+
+
 @pytest.mark.parametrize("problem", ["crc", "base", "digest", "rom_asset", "host"])
 def test_untrusted_release_is_not_installable(tmp_path, problem):
     game, base, release, routes = setup(tmp_path, bad_crc=problem == "crc")

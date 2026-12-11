@@ -1,5 +1,6 @@
 [
   {"id":"wishes-of-tomorrow","title":"Pokémon Wishes of Tomorrow","repository":"jmaloney95/Wishes-Game","asset_pattern":"wishes-of-tomorrow-.*\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"},
   {"id":"pokemon-crestfall","title":"Pokémon Crestfall","repository":"grandmatuffits/pokeemerald-crestfall","asset_pattern":"pokemon_crestfall\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"},
-  {"id":"emerald-battle-frontier","title":"Pokémon Emerald Battle Frontier","repository":"Michelleeby/pokemon-emerald-battle-frontier","asset_pattern":"pokemon-emerald-battle-frontier\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"}
+  {"id":"emerald-battle-frontier","title":"Pokémon Emerald Battle Frontier","repository":"Michelleeby/pokemon-emerald-battle-frontier","asset_pattern":"pokemon-emerald-battle-frontier\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"},
+  {"id":"generation-3-evolved","title":"Pokémon Generation 3 Evolved","repository":"specimendelta/Pokemon-Gen-3-Evolved","asset_pattern":"Pokemon_Gen_3_Evolved_v.*\\.bps","base_rom":"pokemon-firered-usa-rev0","platform":"gba","base_game":"pokemon-firered"}
 ]

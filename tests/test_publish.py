@@ -69,7 +69,8 @@ def test_seed_facts_not_invented(data_dir):
     assert rr["versions"][0]["save_compat"] == "unknown"
     assert rr["versions"][0]["variants"][0]["install"]["steps"][0]["url"] == "https://patch.radicalred.net/patches/4.1.zip"
     g3 = json.loads((data_dir / "games" / "generation-3-evolved.json").read_text(encoding="utf-8"))
-    assert g3["versions"][0]["variants"][0]["install"]["type"] == "manual" and g3["links"][0]["kind"] == "hackdex"
+    assert g3["versions"] == []  # creator provider owns releases; manual seeds must not mask newer versions
+    assert any(l["kind"] == "hackdex" for l in g3["links"])
     roms = {r["id"]: r for r in json.loads((data_dir / "base_roms.json").read_text(encoding="utf-8"))["roms"]}
     assert roms["pokemon-firered-usa-rev0"]["sha1"] == "41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc"
     assert roms["pokemon-sapphire-usa-rev1"]["verified"] is False and roms["pokemon-emerald-usa"]["size"] == 16777216

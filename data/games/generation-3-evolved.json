@@ -5,8 +5,8 @@
   "alt": [
     "Gen 3 Evolved"
   ],
-  "authors": [],
-  "description": "Gen 3 ROM hack distributed only through HackDex; PokéHub NX can only link to it and install from a patch file you download yourself.",
+  "authors": ["specimendelta"],
+  "description": "A continuous expanded story in Kanto, Sevii, Hoenn, and beyond. Official patches are published by the creator on GitHub and distributed through HackDex. Release versions and installation data are refreshed by the developer provider.",
   "platform": "gba",
   "base_game": "pokemon-firered",
   "engine": "rom-patch",
@@ -17,44 +17,19 @@
   "tags": [],
   "links": [
     {
+      "kind": "official",
+      "url": "https://github.com/specimendelta/Pokemon-Gen-3-Evolved/releases",
+      "label": "Official creator releases",
+      "provider": "manual"
+    },
+    {
       "kind": "hackdex",
       "url": "https://www.hackdex.app/hack/generation-3-evolved",
       "label": "Get the patch on HackDex",
       "provider": "manual"
     }
   ],
-  "versions": [
-    {
-      "version": "unknown",
-      "channel": "stable",
-      "date": null,
-      "changelog": null,
-      "changelog_url": null,
-      "save_compat": "unknown",
-      "save_compat_notes": null,
-      "save_compat_source": null,
-      "migration": null,
-      "variants": [
-        {
-          "id": "standard",
-          "label": "Standard",
-          "default": true,
-          "install": {
-            "type": "manual",
-            "base_roms": [
-              "pokemon-firered-usa-rev0"
-            ],
-            "format": null,
-            "instructions_url": "https://www.hackdex.app/hack/generation-3-evolved",
-            "expected_patch_sha256": null
-          }
-        }
-      ],
-      "verified": false,
-      "provider": "manual",
-      "notes": "Version and patch format not verified from an official source. Base ROM (FireRed USA rev0) is from a single secondary source (RetroDodo); unverified."
-    }
-  ],
+  "versions": [],
   "runtime": {
     "recommended": "retroarch:mgba",
     "compat": [
@@ -74,5 +49,5 @@
       "external_id": "generation-3-evolved"
     }
   ],
-  "last_verified": null
+  "last_verified": "2026-12-11"
 }

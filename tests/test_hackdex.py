@@ -2,8 +2,10 @@ import pytest
 
 from conftest import FIX, make_http
 from pokehub_catalogue.http import HttpError
-from pokehub_catalogue.providers import FetchContext
+from pokehub_catalogue.providers import FetchContext, DATA_DIR
 from pokehub_catalogue.providers.hackdex import HackdexProvider, parse_page, parse_sitemap
+from pokehub_catalogue.providers.hackdex import to_record
+from pokehub_catalogue.providers.base_roms import load_base_roms
 
 HD = FIX / "hackdex"
 BASE = "https://www.hackdex.app"
@@ -31,6 +33,27 @@ def test_parse_page_open_graph():
     p = parse_page((HD / "synthetic-quest.html").read_text(encoding="utf-8"))
     assert p == {"title": "Synthetic Quest", "base_name": "Pokémon FireRed (Rev 0)", "description": "A test region & story.",
                  "authors": ["tester"], "updated": "2026-12-01", "cover": "https://images.hackdex.app/synthetic-quest/box.png"}
+
+
+def test_json_ld_release_version_becomes_a_manual_update_record():
+    page = (HD / "synthetic-quest.html").read_text(encoding="utf-8") + '''
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork",
+          "name":"Synthetic Quest","version":"1.2.3","dateModified":"2026-12-10T12:00:00Z",
+          "isBasedOn":{"@type":"VideoGame","name":"Pokémon FireRed (Rev 0)"}}</script>'''
+    parsed = parse_page(page)
+    assert parsed["version"] == "1.2.3"
+    roms = {r["sha1"]: r for r in load_base_roms(DATA_DIR) if r.get("sha1")}
+    record = to_record("synthetic-quest", BASE + "/hack/synthetic-quest", parsed, roms)
+    assert record["versions"][0]["version"] == "1.2.3"
+    assert record["versions"][0]["variants"][0]["install"]["type"] == "manual"
+
+
+def test_json_ld_ignores_other_games_and_unpublished_version_labels():
+    page = (HD / "synthetic-quest.html").read_text(encoding="utf-8")
+    other = '<script type="application/ld+json">{"@type":"CreativeWork","name":"Other Game","version":"9.0"}</script>'
+    assert "version" not in parse_page(page + other)
+    pending = other.replace("Other Game", "Synthetic Quest").replace("9.0", "Pre-release")
+    assert "version" not in parse_page(page + pending)
 
 
 def test_parse_page_ignores_not_found_and_archive():
@@ -69,11 +92,11 @@ def test_unreadable_robots_blocks_everything():
     assert [u for u, _ in http.net.calls if not u.endswith("/robots.txt")] == []
 
 
-def test_known_unchanged_pages_not_refetched():
+def test_known_pages_are_refreshed_for_new_version_metadata():
     prev = {"synthetic-quest": {"id": "synthetic-quest", "title": "Synthetic Quest", "updated": "2026-12-01",
                                 "provenance": {"title": "hackdex", "updated": "hackdex"},
                                 "sources": [{"provider": "hackdex", "external_id": "synthetic-quest"}]}}
     http = make_http(routes())
     raws = {r.external_id: r for r in HackdexProvider().fetch(FetchContext(http=http, max_pages=10, previous=prev))}
-    assert BASE + "/hack/synthetic-quest" not in [u for u, _ in http.net.calls]
+    assert BASE + "/hack/synthetic-quest" in [u for u, _ in http.net.calls]
     assert raws["synthetic-quest"].data["title"] == "Synthetic Quest"
