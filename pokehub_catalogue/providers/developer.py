@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
+import zipfile
 from copy import deepcopy
-from urllib.parse import quote
+from urllib.parse import quote, urljoin, urlsplit
 
 from ..http import HttpError
 from ..log import log
@@ -35,31 +37,53 @@ class DeveloperProvider(Provider):
         return out
 
     def fetch_game(self, ctx, game, base):
-        repo = game["repository"]
-        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
-            raise HttpError("invalid curated repository")
-        response = ctx.http.get(f"https://api.github.com/repos/{repo}/releases?per_page=10")
-        if response.status != 200:
-            raise HttpError(f"release API HTTP {response.status}")
-        releases = json.loads(response.body)
+        repo = game.get("repository")
+        if repo:
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+                raise HttpError("invalid curated repository")
+            official = f"https://github.com/{repo}"
+            response = ctx.http.get(f"https://api.github.com/repos/{repo}/releases?per_page=10")
+            if response.status != 200:
+                raise HttpError(f"release API HTTP {response.status}")
+            releases = json.loads(response.body)
+        else:
+            official = game["discovery_url"]
+            response = ctx.http.get(official)
+            if response.status != 200:
+                raise HttpError(f"creator page HTTP {response.status}")
+            releases = []
+            for match in re.finditer(game["download_pattern"], response.body.decode("utf-8")):
+                url = urljoin(official, match.group("file"))
+                if urlsplit(url).scheme != "https" or urlsplit(url).netloc != urlsplit(official).netloc:
+                    raise HttpError("creator download left its curated host")
+                releases.append({"tag_name": match.group("version"), "html_url": official,
+                    "assets": [{"name": urlsplit(url).path.rsplit("/", 1)[-1],
+                                "browser_download_url": url, "size": None}]})
+            # A page's newest numeric version is selected; verified history is retained below.
+            ordered = order_versions([{"version": r["tag_name"], "release": r} for r in releases])
+            releases = [ordered[0]["release"]] if ordered else []
         previous = ctx.previous_fields(self.id, game["id"])
         versions = {v["version"]: deepcopy(v) for v in previous.get("versions", [])}
         accepted = 0
+        release_order = []
         for release in releases:
             tag = release.get("tag_name", "")
-            if release.get("draft") or not re.fullmatch(r"v?\d+(?:\.\d+)*(?:[-.][A-Za-z0-9.-]+)?", tag):
+            match = re.fullmatch(game.get("version_pattern", r"[vV]?(\d+(?:\.\d+)*(?:[-.][A-Za-z0-9.-]+)?)"), tag)
+            if release.get("draft") or not match:
                 continue
             assets = [a for a in release.get("assets", []) if re.fullmatch(game["asset_pattern"], a["name"])]
             if len(assets) != 1:
                 continue
             asset = assets[0]
             url = asset["browser_download_url"]
-            prefix = f"https://github.com/{repo}/releases/download/{quote(tag, safe='')}/"
-            if not url.startswith(prefix) or not asset["name"].lower().endswith((".bps", ".ups")):
+            prefix = (f"https://github.com/{repo}/releases/download/{quote(tag, safe='')}/" if repo
+                      else official.rsplit("/", 1)[0] + "/")
+            if not url.startswith(prefix) or not asset["name"].lower().endswith((".bps", ".ups", ".zip")):
                 raise HttpError("asset is not a creator patch URL")
-            if not 0 < asset["size"] <= CAP:
+            if asset["size"] is not None and not 0 < asset["size"] <= CAP:
                 raise HttpError("patch exceeds size cap")
-            version = tag[1:] if tag.startswith("v") else tag
+            version = match.group(1)
+            release_order.append(version)
             old = versions.get(version)
             # GitHub supplies a SHA-256 digest for immutable release assets. A changed digest forces revalidation.
             if old and asset.get("digest") == "sha256:" + old["variants"][0]["install"]["steps"][0]["sha256"]:
@@ -75,18 +99,32 @@ class DeveloperProvider(Provider):
                 patch = ctx.http.get(url)
             finally:
                 ctx.http.max_bytes = limit
-            if patch.status != 200 or len(patch.body) != asset["size"]:
+            if patch.status != 200 or not 0 < len(patch.body) <= CAP or (asset["size"] is not None and len(patch.body) != asset["size"]):
                 raise HttpError("patch download failed or size changed")
             sha = hashlib.sha256(patch.body).hexdigest()
             if asset.get("digest") and asset["digest"] != "sha256:" + sha:
                 raise HttpError("release asset digest mismatch")
-            footer = patch_footer(patch.body)
+            data = patch.body
+            member = None
+            if asset["name"].lower().endswith(".zip"):
+                with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                    members = [i for i in archive.infolist() if not i.is_dir()
+                               and re.fullmatch(game.get("archive_member_pattern", r".*\.(?:bps|ups)"), i.filename)]
+                    if len(members) != 1 or not 0 < members[0].file_size <= CAP:
+                        raise HttpError("expected one bounded patch member")
+                    member = members[0].filename
+                    if member.startswith(("/", "\\")) or "\\" in member or ".." in member.split("/"):
+                        raise HttpError("unsafe patch member")
+                    data = archive.read(members[0])
+            footer = patch_footer(data)
             if (not footer.get("patch_crc_ok") or footer["src_crc32"] != base.get("crc32")
                     or footer["source_size"] != base.get("size")):
                 raise HttpError("patch does not match its declared base ROM")
             install = {"type": "patch", "base_roms": [base["id"]], "output_ext": game["platform"],
                        "output_crc32": footer["dst_crc32"], "output_size": footer["target_size"],
                        "steps": [{"format": footer["format"], "url": url, "sha256": sha, "size": len(patch.body)}]}
+            if member:
+                install["steps"][0]["archive_member"] = member
             versions[version] = {"version": version,
                 "channel": "prerelease" if release.get("prerelease") or is_prerelease(version) else "stable",
                 "date": (release.get("published_at") or "")[:10] or None,
@@ -98,8 +136,11 @@ class DeveloperProvider(Provider):
         if not accepted:
             raise HttpError("no verified release patches found")
         log("developer_releases", game=game["id"], versions=len(versions))
+        # Release API order is authoritative when suffix versions cannot be compared.
+        current = [versions[v] for v in dict.fromkeys(release_order)]
+        history = current + [v for v in versions.values() if v not in current]
         data = {"title": game["title"], "platform": game["platform"], "base_game": game["base_game"],
-                "engine": "rom-patch", "versions": order_versions(list(versions.values())),
-                "links": [{"kind": "official", "url": f"https://github.com/{repo}", "label": "Creator repository"}],
+                "engine": "rom-patch", "versions": order_versions(history),
+                "links": [{"kind": "official", "url": official, "label": "Creator releases"}],
                 "runtime": {"recommended": "retroarch:mgba", "compat": [{"runtime": "retroarch:mgba", "status": "untested"}]}}
-        return RawGame(self.id, game["id"], f"https://github.com/{repo}", data, pinned_id=game["id"])
+        return RawGame(self.id, game["id"], official, data, pinned_id=game["id"])

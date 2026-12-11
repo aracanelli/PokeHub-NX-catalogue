@@ -1,6 +1,98 @@
 [
-  {"id":"wishes-of-tomorrow","title":"Pokémon Wishes of Tomorrow","repository":"jmaloney95/Wishes-Game","asset_pattern":"wishes-of-tomorrow-.*\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"},
-  {"id":"pokemon-crestfall","title":"Pokémon Crestfall","repository":"grandmatuffits/pokeemerald-crestfall","asset_pattern":"pokemon_crestfall\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"},
-  {"id":"emerald-battle-frontier","title":"Pokémon Emerald Battle Frontier","repository":"Michelleeby/pokemon-emerald-battle-frontier","asset_pattern":"pokemon-emerald-battle-frontier\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"},
-  {"id":"generation-3-evolved","title":"Pokémon Generation 3 Evolved","repository":"specimendelta/Pokemon-Gen-3-Evolved","asset_pattern":"Pokemon_Gen_3_Evolved_v.*\\.bps","base_rom":"pokemon-firered-usa-rev0","platform":"gba","base_game":"pokemon-firered"}
+  {
+    "id": "wishes-of-tomorrow",
+    "title": "Pokémon Wishes of Tomorrow",
+    "repository": "jmaloney95/Wishes-Game",
+    "asset_pattern": "wishes-of-tomorrow-.*\\.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "pokemon-crestfall",
+    "title": "Pokémon Crestfall",
+    "repository": "grandmatuffits/pokeemerald-crestfall",
+    "asset_pattern": "pokemon_crestfall\\.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "emerald-battle-frontier",
+    "title": "Pokémon Emerald Battle Frontier",
+    "repository": "Michelleeby/pokemon-emerald-battle-frontier",
+    "asset_pattern": "pokemon-emerald-battle-frontier\\.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "generation-3-evolved",
+    "title": "Pokémon Generation 3 Evolved",
+    "repository": "specimendelta/Pokemon-Gen-3-Evolved",
+    "asset_pattern": "Pokemon_Gen_3_Evolved_v.*\\.bps",
+    "base_rom": "pokemon-firered-usa-rev0",
+    "platform": "gba",
+    "base_game": "pokemon-firered"
+  },
+  {
+    "id": "heart-and-soul",
+    "title": "Pokémon Heart & Soul — v2.0.6",
+    "repository": "PokemonHnS-Development/pokehns-expansion",
+    "asset_pattern": "pokemonHnS_v.*\\.ups",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald",
+    "version_pattern": "Release-v([0-9]+(?:\\.[0-9]+)*)"
+  },
+  {
+    "id": "hns-legends",
+    "title": "Pokemon HnS Legends",
+    "repository": "HuyMai0509/HnS-Legends",
+    "asset_pattern": "HnS_M.*_release\\.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald",
+    "version_pattern": "M([0-9]+(?:\\.[0-9]+)*[a-z]?)"
+  },
+  {
+    "id": "petalburg-dynasty",
+    "title": "Pokemon Petalburg Dynasty",
+    "repository": "mogawinch/Pokemon-Petalburg-Dynasty",
+    "asset_pattern": "PetalburgDynasty-.*\\.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "gaia-version",
+    "title": "Pokémon Gaia Version",
+    "discovery_url": "https://www.sphericalice.com/romhacking/hacks/gaia/",
+    "download_pattern": "href=\"(?P<file>pokemon_gaia_v(?P<version>[0-9]+(?:\\.[0-9]+)*)\\.zip)\"",
+    "asset_pattern": "pokemon_gaia_v.*\\.zip",
+    "archive_member_pattern": "pokemon_gaia_v.*\\.ups",
+    "base_rom": "pokemon-firered-usa-rev0",
+    "platform": "gba",
+    "base_game": "pokemon-firered"
+  },
+  {
+    "id": "spectrobes",
+    "title": "Spectrobes",
+    "discovery_url": "https://as1th.github.io/SpectrobesGBA-RomPatcher/",
+    "download_pattern": "file:'(?P<file>js/patches/SpectrobesV(?P<version>[0-9]+(?:\\.[0-9]+)*)\\.zip)'",
+    "asset_pattern": "SpectrobesV[0-9.]+\\.zip",
+    "archive_member_pattern": "SpectrobesV[0-9.]+\\.ups",
+    "base_rom": "pokemon-firered-usa-rev0",
+    "platform": "gba",
+    "base_game": "pokemon-firered"
+  },
+  {
+    "id": "emerald-legacy",
+    "title": "Pokémon Emerald Legacy",
+    "repository": "cRz-Shadows/Pokemon_Emerald_Legacy",
+    "asset_pattern": "Pokemon\\.Emerald\\.Legacy\\.V.*\\.Patches\\.zip",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  }
 ]

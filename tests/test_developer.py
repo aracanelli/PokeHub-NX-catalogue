@@ -2,6 +2,8 @@ import hashlib
 import json
 import struct
 import zlib
+import io
+import zipfile
 
 import pytest
 
@@ -82,3 +84,62 @@ def test_untrusted_release_is_not_installable(tmp_path, problem):
     routes["https://api.github.com/repos/creator/test/releases?per_page=10"] = (200, json.dumps([release]))
     with pytest.raises(HttpError):
         DeveloperProvider().fetch_game(FetchContext(http=make_http(routes)), game, base)
+
+
+@pytest.mark.parametrize("tag,pattern,expected", [
+    ("Release-v2.0.6", r"Release-v([0-9]+(?:\.[0-9]+)*)", "2.0.6"),
+    ("M9.17f", r"M([0-9]+(?:\.[0-9]+)*[a-z]?)", "9.17f"),
+    ("V2.0", None, "2.0"),
+])
+def test_curated_version_tags(tmp_path, tag, pattern, expected):
+    game, base, release, routes = setup(tmp_path)
+    if pattern:
+        game["version_pattern"] = pattern
+    old = release["assets"][0]["browser_download_url"]
+    url = old.replace("v2.0", tag)
+    routes[url] = routes[old]
+    release["tag_name"] = tag
+    release["assets"][0]["browser_download_url"] = url
+    routes["https://api.github.com/repos/creator/test/releases?per_page=10"] = (200, json.dumps([release]))
+    result = DeveloperProvider().fetch_game(FetchContext(http=make_http(routes)), game, base)
+    assert result.data["versions"][0]["version"] == expected
+
+
+@pytest.mark.parametrize("members,valid", [(["patch.bps"], True),
+    (["one.bps", "two.bps"], False), (["../patch.bps"], False), (["game.gba"], False)])
+def test_creator_zip_verifies_selected_patch(tmp_path, members, valid):
+    game, base, release, routes = setup(tmp_path)
+    asset = release["assets"][0]
+    patch = routes[asset["browser_download_url"]][1]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        for member in members:
+            archive.writestr(member, patch)
+    body = buf.getvalue()
+    asset.update(name="test.zip", size=len(body), digest="sha256:" + hashlib.sha256(body).hexdigest(),
+                 browser_download_url=asset["browser_download_url"].replace(".bps", ".zip"))
+    game["asset_pattern"] = r"test\.zip"
+    routes[asset["browser_download_url"]] = (200, body)
+    routes["https://api.github.com/repos/creator/test/releases?per_page=10"] = (200, json.dumps([release]))
+    if valid:
+        result = DeveloperProvider().fetch_game(FetchContext(http=make_http(routes)), game, base)
+        install = result.data["versions"][0]["variants"][0]["install"]
+        assert install["steps"][0]["archive_member"] == "patch.bps"
+        assert install["output_crc32"] == "abcdef01"
+        assert install["steps"][0]["sha256"] == hashlib.sha256(body).hexdigest()
+    else:
+        with pytest.raises(HttpError):
+            DeveloperProvider().fetch_game(FetchContext(http=make_http(routes)), game, base)
+
+
+def test_creator_page_discovers_newest_patch_without_manual_version(tmp_path):
+    game, base, release, routes = setup(tmp_path)
+    patch = routes[release["assets"][0]["browser_download_url"]][1]
+    del game["repository"]
+    game.update(discovery_url="https://creator.example/hack/", asset_pattern=r"test.*\.bps",
+        download_pattern=r'href="(?P<file>test(?P<version>[0-9.]+)\.bps)"')
+    routes.update({"https://creator.example/hack/": (200, '<a href="test2.0.bps">Old</a><a href="test2.1.bps">New</a>'),
+                   "https://creator.example/hack/test2.1.bps": (200, patch)})
+    result = DeveloperProvider().fetch_game(FetchContext(http=make_http(routes)), game, base)
+    assert result.data["versions"][0]["version"] == "2.1"
+    assert result.data["versions"][0]["verified"]
