@@ -19,6 +19,89 @@ CAP = 64 * 1024 * 1024
 PATCH_EXT = (".ups", ".bps", ".ips", ".xdelta", ".ppf")
 
 
+def ips_target_size(data: bytes, source_size: int | None = None) -> int | None:
+    """Validate IPS record framing; source/output checksums are not part of IPS."""
+    if not data.startswith(b"PATCH"):
+        raise ValueError("not an IPS patch")
+    pos, highest = 5, source_size or 0
+    while data[pos:pos + 3] != b"EOF":
+        if pos + 5 > len(data):
+            raise ValueError("truncated IPS record")
+        offset = int.from_bytes(data[pos:pos + 3], "big")
+        count = int.from_bytes(data[pos + 3:pos + 5], "big")
+        pos += 5
+        if count:
+            pos += count
+        else:
+            if pos + 3 > len(data):
+                raise ValueError("truncated IPS RLE")
+            count = int.from_bytes(data[pos:pos + 2], "big")
+            pos += 3
+            if not count:
+                raise ValueError("empty IPS RLE")
+        if pos > len(data):
+            raise ValueError("truncated IPS payload")
+        highest = max(highest, offset + count)
+    trailing = data[pos + 3:]
+    if len(trailing) not in (0, 3):
+        raise ValueError("invalid IPS trailing data")
+    return int.from_bytes(trailing, "big") if trailing else highest if source_size else None
+
+
+def vcdiff_target_size(data: bytes) -> int:
+    """Check VCDIFF framing against the core's supported windows; no ROM decoding."""
+    pos = 4
+    def byte():
+        nonlocal pos
+        if pos >= len(data):
+            raise ValueError("truncated VCDIFF")
+        value = data[pos]
+        pos += 1
+        return value
+    def integer():
+        value = 0
+        for _ in range(10):
+            b = byte()
+            value = (value << 7) | (b & 127)
+            if value > (1 << 64) - 1:
+                break
+            if not b & 128:
+                return value
+        raise ValueError("oversized VCDIFF integer")
+    if data[:4] != b"\xd6\xc3\xc4\x00":
+        raise ValueError("not VCDIFF version 0")
+    header = byte()
+    if header & ~5:
+        raise ValueError("unsupported VCDIFF compression or code table")
+    if header & 1:
+        byte()  # A declared compressor is harmless when every delta indicator is zero.
+    if header & 4:
+        length = integer()
+        pos += length
+    total = 0
+    while pos < len(data):
+        window = byte()
+        if window & ~7 or window & 3 == 3:
+            raise ValueError("invalid VCDIFF window")
+        if window & 3:
+            length, start = integer(), integer()
+            if length > CAP or (window & 2 and start + length > total):
+                raise ValueError("unsupported VCDIFF source window")
+        delta_length = integer()
+        delta_start = pos
+        target_length = integer()
+        if target_length > CAP or byte():
+            raise ValueError("unsupported VCDIFF target window or compression")
+        sections = integer() + integer() + integer()
+        pos += (4 if window & 4 else 0) + sections
+        if pos > len(data) or pos - delta_start != delta_length:
+            raise ValueError("invalid VCDIFF delta lengths")
+        total += target_length
+    if pos != len(data) or not total:
+        raise ValueError("empty or truncated VCDIFF")
+    return total
+
+
 def stream_download(url: str, dest: Path, cap: int = CAP, timeout: float = 30, opener=urllib.request.urlopen):
     """Stream to `dest`, aborting beyond `cap` bytes. Returns (sha256, size)."""
     if not url.startswith("https://"):

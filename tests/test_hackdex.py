@@ -60,6 +60,17 @@ def test_parse_page_ignores_not_found_and_archive():
     assert parse_page('<meta property="og:title" content="Hack not found"/>') == {}
 
 
+def test_creator_version_labels_are_preserved_and_archives_have_no_installs():
+    page = (HD / "synthetic-quest.html").read_text(encoding="utf-8")
+    script = '<script type="application/ld+json">{"@type":"CreativeWork","name":"Synthetic Quest","version":"%s"}</script>'
+    assert parse_page(page + script % "Beta 5.7")["version"] == "Beta 5.7"
+    assert parse_page(page + script % "9.17f")["version"] == "9.17f"
+    parsed = parse_page(page + script % "Archive")
+    roms = {r["sha1"]: r for r in load_base_roms(DATA_DIR) if r.get("sha1")}
+    record = to_record("synthetic-quest", BASE + "/hack/synthetic-quest", parsed, roms)
+    assert record["versions"] == []
+
+
 def test_fetch_maps_base_rom_by_sha1_and_links_only():
     http = make_http(routes())
     raws = {r.external_id: r for r in HackdexProvider().fetch(FetchContext(http=http, max_pages=10))}

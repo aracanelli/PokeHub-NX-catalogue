@@ -6,7 +6,7 @@ override > manual (100) > developer (80) > hackdex (60) > pokesmith (50) > pokep
 
 ## Implemented
 
-`developer` (rank 80) reads curated official GitHub release APIs and downloads only BPS/UPS assets. SHA-256, patch CRC32 and source CRC32/size are checked before publishing installation metadata. `data/developers.json` is the reviewed allowlist; no scraped third-party download becomes automatically installable. PokeSmith and Pokepatched use bounded rotation that includes known pages.
+`developer` (rank 80) reads curated creator releases/pages and organizer-authorized patcher manifests. BPS/UPS assets (raw or one selected ZIP member) require patch/source CRC and size checks. Creator xdelta manifests must bind the exact release/base/patch/output SHA-256 and supported VCDIFF framing. IPS requires an exact base SHA-1 declared in that release and valid record framing; no output fingerprint is invented. `data/developers.json` is the reviewed allowlist; no scraped third-party download becomes automatically installable. PokeSmith and Pokepatched use bounded rotation that includes known pages.
 
 | id | reliability | rate limit | network | notes |
 |----|-------------|-----------|---------|-------|

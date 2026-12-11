@@ -274,6 +274,22 @@
       "source": "https://github.com/pret/pokeplatinum",
       "verified": true,
       "crc32_source": "Hackdex baseRoms.ts (secondary; not cross-checked against the No-Intro DAT)"
+    },
+    {
+      "id": "pokemon-red-english",
+      "game": "pokemon-red",
+      "name": "Pokémon Red (English; exact SHA-1)",
+      "platform": "gb",
+      "region": null,
+      "revision": null,
+      "game_code": null,
+      "size": null,
+      "crc32": null,
+      "sha1": "ea9bcae617fdf159b045185467ae58b2e4a48b9a",
+      "md5": null,
+      "source": "https://github.com/pret/pokered/blob/master/roms.sha1",
+      "verified": true,
+      "crc32_source": "Unknown; exact SHA-1 verified against pret/pokered and creator Kanto Expansion Pak v1.3.1 release notes."
     }
   ]
 }

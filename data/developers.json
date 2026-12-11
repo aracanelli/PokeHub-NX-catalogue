@@ -94,5 +94,53 @@
     "base_rom": "pokemon-emerald-usa",
     "platform": "gba",
     "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "clover",
+    "title": "Pokémon Clover",
+    "discovery_url": "https://poclo.net/download",
+    "download_pattern": "href=\"(?P<file>https://poclo\\.net/assets/files/Clover%20v(?P<version>[0-9]+(?:\\.[0-9]+)*)\\.zip)\"",
+    "asset_pattern": "Clover%20v[0-9.]+\\.zip",
+    "archive_member_pattern": "Clover v[0-9.]+\\.bps",
+    "base_rom": "pokemon-firered-usa-rev0",
+    "platform": "gba",
+    "base_game": "pokemon-firered"
+  },
+  {
+    "id": "palimpsest",
+    "title": "Pokemon Palimpsest",
+    "discovery_url": "https://teamaquashideout.github.io/tah-patchsite/hacks/palimpsest/patches.info",
+    "download_pattern": "(?s)\"file\":\\s*\"(?P<file>\\./patches\\.zip)\".*?\"outputName\":\\s*\"pokemon_palimpsest_v(?P<version>[0-9]+(?:\\.[0-9]+)*)\"",
+    "asset_pattern": "patches\\.zip",
+    "archive_member_pattern": "palimpsest_version_[0-9_]+\\.ups",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "heartfelt-gold",
+    "title": "Pokémon Heartfelt Gold",
+    "repository": "Trinsic64/Heartfelt-Gold",
+    "version_pattern": "heartfelt-v([0-9]+(?:\\.[0-9]+)*)",
+    "asset_pattern": "Heartfelt-Gold-v[0-9.]+-Patch-Zoomed-In\\.xdelta",
+    "release_manifest_url": "https://raw.githubusercontent.com/Trinsic64/Heartfelt-Gold/main/Docs/Player-Guide/release.json",
+    "manifest_variant": "Zoomed In",
+    "manifest_source_sha1": "4fcded0e2713dc03929845de631d0932ea2b5a37",
+    "manifest_source_sha256": "65f02a56842b75aa92d775d56d657a56fe3fa993550b04dc20704ab82d760105",
+    "base_rom": "pokemon-heartgold-usa",
+    "platform": "nds",
+    "base_game": "pokemon-heartgold"
+  },
+  {
+    "id": "kanto-expansion-pak",
+    "title": "Kanto Expansion Pak",
+    "repository": "MementoMartha/kep-hack",
+    "asset_pattern": "KEP[. ].*\\.ips",
+    "version_pattern": "v([0-9]+(?:\\.[0-9]+)*)",
+    "format": "ips",
+    "source_sha1_pattern": "SHA1 should be ([a-f0-9]{40})",
+    "base_game": "pokemon-red",
+    "platform": "gbc",
+    "base_rom": "pokemon-red-english"
   }
 ]

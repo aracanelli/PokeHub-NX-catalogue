@@ -6,7 +6,8 @@ access (2026-12-06; document held by the owner, not in this repo). Without that,
 Scope kept to what the permission and the site allow:
 - Only `/sitemap.xml` and `/hack/<slug>` (robots allows both; `/api/` is never touched). robots.txt enforced by Http.
 - >= 1 request/s, descriptive User-Agent, page fetches capped per run.
-- No patch download: HackDex patch URLs are 5-minute signed tokens. Entries are link + "install from SD".
+- No patch download: API paths are robots-disallowed, and creator download permissions must be respected.
+  Source has a stable download redirect; short-lived signed URLs alone are not the blocker.
 - The site answers automated clients with a Vercel bot checkpoint (HTTP 429). We never work around it: the
   provider fails, and the pipeline keeps the previous HackDex data. Access must come from HackDex allowing us.
 
@@ -107,8 +108,11 @@ def parse_page(page: str) -> dict:
         if not isinstance(item, dict) or item.get("@type") != "CreativeWork" or not out.get("title") or item.get("name") != out["title"]:
             continue
         version = item.get("version")
-        if isinstance(version, str) and re.fullmatch(r"v?\d+(?:\.\d+)*(?:[-.][A-Za-z0-9.-]+)?", version.strip()):
-            out["version"] = version.strip().removeprefix("v")
+        if version == "Archive":
+            out["archive"] = True
+        elif isinstance(version, str) and re.fullmatch(r"(?=.*\d)[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,79}", version.strip()):
+            version = version.strip()
+            out["version"] = version[1:] if re.match(r"v\d", version) else version
         base = item.get("isBasedOn")
         if isinstance(base, dict) and isinstance(base.get("name"), str):
             out["base_name"] = base["name"]
@@ -121,6 +125,9 @@ def to_record(slug: str, url: str, page: dict, roms_by_sha1: dict) -> dict:
     data["links"] = [{"kind": "hackdex", "url": url, "label": LINK_LABEL}]
     if rom:
         data["platform"], data["base_game"] = rom["platform"], rom["game"]
+    if page.get("archive"):
+        data["versions"] = []  # Informational archives have no patch; never invent a manual installation.
+    elif rom:
         data["versions"] = [{
             "version": page.get("version", "unknown"),
             "channel": "prerelease" if is_prerelease(page.get("version", "unknown")) else "stable",
