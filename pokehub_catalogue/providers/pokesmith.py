@@ -133,9 +133,7 @@ class PokesmithProvider(Provider):
             return bool(ctx.previous_fields(self.id, urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]))
         order = sorted(entries, key=lambda u: (known(u), -int((entries[u]["lastmod"] or "0").replace("-", "") or 0)))
         pages: dict[str, dict] = {}
-        for url in order[: ctx.max_pages]:
-            if known(url) and not ctx.options.get("refresh_known_pages"):
-                continue
+        for url in ctx.refresh_urls(order, [u for u in order if not known(u)]):
             try:
                 pages[url] = parse_page(self._ok(http.get(url, min_interval=interval)).text())
             except HttpError as e:

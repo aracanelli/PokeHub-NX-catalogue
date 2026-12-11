@@ -6,6 +6,8 @@ override > manual (100) > developer (80) > hackdex (60) > pokesmith (50) > pokep
 
 ## Implemented
 
+`developer` (rank 80) reads curated official GitHub release APIs and downloads only BPS/UPS assets. SHA-256, patch CRC32 and source CRC32/size are checked before publishing installation metadata. `data/developers.json` is the reviewed allowlist; no scraped third-party download becomes automatically installable. PokeSmith and Pokepatched use bounded rotation that includes known pages.
+
 | id | reliability | rate limit | network | notes |
 |----|-------------|-----------|---------|-------|
 | `manual` | 100 | n/a | no | `data/games/*.json`; owns versions, patch URLs, save compat |

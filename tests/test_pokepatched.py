@@ -66,7 +66,7 @@ def test_fetch_keeps_rom_hacks_only_and_rate_limits():
     assert not any("mediafire" in u or "mega.nz" in u for u, _ in http.net.calls)
 
 
-def test_known_pages_not_refetched_and_links_kept():
+def test_known_pages_refetched():
     link = {"kind": "release", "url": "https://github.com/x/y/raw/main/q.ips", "label": "l", "provider": "pokepatched"}
     prev = {"synthetic-quest": {"id": "synthetic-quest", "title": "Synthetic Quest", "platform": "gba", "base_game": "pokemon-firered",
                                 "provenance": {"title": "pokepatched", "platform": "pokepatched", "base_game": "pokepatched"},
@@ -74,9 +74,8 @@ def test_known_pages_not_refetched_and_links_kept():
                                 "sources": [{"provider": "pokepatched", "external_id": "synthetic-quest"}]}}
     http = make_http(routes())
     raws = {r.external_id: r for r in PokepatchedProvider().fetch(FetchContext(http=http, max_pages=10, previous=prev))}
-    assert BASE + "/hacks/synthetic-quest/" not in [u for u, _ in http.net.calls]
-    assert raws["synthetic-quest"].data == {"title": "Synthetic Quest", "platform": "gba", "base_game": "pokemon-firered",
-                                            "links": [link]}
+    assert BASE + "/hacks/synthetic-quest/" in [u for u, _ in http.net.calls]
+    assert raws["synthetic-quest"].data["links"][0]["url"] != link["url"]
 
 
 def test_sitemap_failure_fails_provider():

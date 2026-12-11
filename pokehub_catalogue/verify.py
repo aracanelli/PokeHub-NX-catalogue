@@ -44,7 +44,24 @@ def patch_footer(data: bytes) -> dict:
     if fmt is None or len(data) < 16:
         return {"format": None}
     src, dst, pcrc = struct.unpack("<III", data[-12:])
+    pos = 4
+    def number():
+        nonlocal pos
+        value, shift = 0, 1
+        for _ in range(10):
+            if pos >= len(data) - 12:
+                raise ValueError("truncated patch sizes")
+            byte = data[pos]
+            pos += 1
+            value += (byte & 127) * shift
+            if byte & 128:
+                return value
+            shift <<= 7
+            value += shift
+        raise ValueError("oversized patch sizes")
+    source_size, target_size = number(), number()
     return {"format": fmt, "src_crc32": f"{src:08x}", "dst_crc32": f"{dst:08x}", "patch_crc32": f"{pcrc:08x}",
+            "source_size": source_size, "target_size": target_size,
             "patch_crc_ok": zlib.crc32(data[:-4]) & 0xFFFFFFFF == pcrc}
 
 
@@ -101,13 +118,16 @@ def verify_game(game: dict, base_roms: list[dict], http: Http, workdir: Path, do
                     step["sha256"], step["size"] = rep["sha256"], rep["size"]
                     if rep.get("archive_member"):
                         step["archive_member"] = rep["archive_member"]
+                    if len(inst["steps"]) == 1:
+                        inst["output_crc32"] = rep["dst_crc32"]
+                        inst["output_size"] = rep["target_size"]
                     evidence.append(f"{rep['format'].upper()} footer source CRC32 {rep['src_crc32']} == declared base ROM "
                                     f"{rep['matched_base'][0]}; patch CRC32 ok; sha256 {rep['sha256'][:12]}..., {rep['size']} bytes")
                 else:
                     ok_all = False
         if ok_all and evidence:
             ver["verified"] = True
-            ver["notes"] = ((ver.get("notes") or "") + " Verified: " + "; ".join(evidence) + ".").strip()
+            ver["notes"] = ((ver.get("notes") or "").split(" Verified: ", 1)[0] + " Verified: " + "; ".join(evidence) + ".").strip()
     return reports
 
 

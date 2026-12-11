@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 from ..http import Http
@@ -18,6 +19,20 @@ class FetchContext:
     previous: dict = field(default_factory=dict)   # previous catalogue: game id -> record
     reuse_previous_fields: bool = True        # False on full refresh
     options: dict = field(default_factory=dict)
+    today: date = field(default_factory=date.today)
+    refresh_round: int | None = None
+
+    def refresh_urls(self, urls: list[str], new: list[str]) -> list[str]:
+        """Reserve half the budget for a rotating sweep so old pages cannot starve."""
+        urls = sorted(set(urls))
+        cap = max(0, self.max_pages)
+        if not urls or not cap:
+            return []
+        sweep = max(1, cap // 2)
+        slot = self.today.toordinal() if self.refresh_round is None else self.refresh_round
+        start = slot * sweep % len(urls)
+        rotating = (urls[start:] + urls[:start])[:sweep]
+        return list(dict.fromkeys(rotating + new + urls))[:cap]
 
     def previous_fields(self, provider: str, external_id: str) -> dict:
         """Fields a provider contributed last run for one source entry (for incremental page caching)."""
@@ -45,14 +60,15 @@ class Provider:
 
 
 def registry() -> dict[str, Provider]:
+    from .developer import DeveloperProvider
     from .hackdex import HackdexProvider
     from .manual import ManualProvider
     from .pokepatched import PokepatchedProvider
     from .pokesmith import PokesmithProvider
     from .sheets_seed import SheetsSeedProvider
-    return {p.id: p for p in (ManualProvider(), HackdexProvider(), PokesmithProvider(), PokepatchedProvider(),
+    return {p.id: p for p in (ManualProvider(), DeveloperProvider(), HackdexProvider(), PokesmithProvider(), PokepatchedProvider(),
                               SheetsSeedProvider())}
 
 
 # Enabled by default (sheets_seed is opt-in).
-DEFAULT_PROVIDERS = ["manual", "hackdex", "pokesmith", "pokepatched"]
+DEFAULT_PROVIDERS = ["manual", "developer", "hackdex", "pokesmith", "pokepatched"]

@@ -177,14 +177,15 @@ def build(*, out: Path, previous: str | None, provider_ids: list[str] | None = N
     from .http import Http
     data_dir = data_dir or DATA_DIR
     now = _now(now)
-    http = http or Http()
+    http = http or Http(max_requests=2048)
     providers = providers or registry()
     wanted = provider_ids or list(DEFAULT_PROVIDERS)
     prev = load_previous(previous, prev_http or Http(min_interval=0, respect_robots=False, max_requests=5000, max_bytes=20_000_000))
     prev_games = prev.games if prev else {}
     prev_status = {p["id"]: p for p in (prev.manifest.get("providers", []) if prev else [])}
     ctx = FetchContext(http=http, data_dir=data_dir, max_pages=500 if full_refresh else max_pages, previous=prev_games,
-                       reuse_previous_fields=not full_refresh, options=options or {})
+                       reuse_previous_fields=not full_refresh, options=options or {}, today=now.date(),
+                       refresh_round=now.date().toordinal() * 4 + now.hour // 6)
 
     raws: list[RawGame] = []
     status: dict[str, dict] = {}

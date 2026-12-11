@@ -6,13 +6,12 @@ creators' own downloads. No terms-of-service page was found (docs/research/CATAL
 Metadata + links only, no versions and no install block: the JSON-LD base game has no revision, so it cannot be
 mapped to one verified base ROM dump. Download links are kept only when they point at a creator's own host; generic
 file hosts (Mega, MediaFire, Drive...) and ROM-looking files are dropped, because they may be pre-patched ROMs
-(AGENTS rule 4). The sitemap has no lastmod, so known pages are not refetched.
+(AGENTS rule 4). A daily rotating window refreshes known pages even without sitemap lastmod dates.
 """
 from __future__ import annotations
 
 import json
 import re
-from datetime import date
 from urllib.parse import unquote, urlsplit
 
 from ..http import HttpError
@@ -104,14 +103,11 @@ class PokepatchedProvider(Provider):
         interval = max(1.0, self.rate_limit_s)   # never faster than 1 req/s
         entries = parse_sitemap(self._ok(http.get(SITEMAP_URL, min_interval=interval)).body)
         prev = {e["slug"]: ctx.previous_fields(self.id, e["slug"]) for e in entries}
-        # shortcut: no lastmod in the sitemap, so known pages are never refreshed; add a rotation if data goes stale.
-        todo = [e for e in entries if not prev[e["slug"]].get("title")]
-        # Pages we skip (PC fangames, articles) are never cached, so walk the list in a daily window instead of
-        # always from the top, or they would use up the cap every run.
-        start = (date.today().toordinal() * ctx.max_pages) % len(todo) if todo else 0
-        todo = todo[start:] + todo[:start]
+        by_url = {e["url"]: e for e in entries}
+        todo = ctx.refresh_urls(list(by_url), [e["url"] for e in entries if not prev[e["slug"]].get("title")])
         pages: dict[str, dict] = {}
-        for e in todo[: ctx.max_pages]:
+        for url in todo:
+            e = by_url[url]
             try:
                 pages[e["slug"]] = parse_page(self._ok(http.get(e["url"], min_interval=interval)).text())
             except HttpError as ex:

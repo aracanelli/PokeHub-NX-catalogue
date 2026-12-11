@@ -66,7 +66,9 @@
               }
             ],
             "output_sha1": null,
-            "output_ext": "gba"
+            "output_ext": "gba",
+            "output_crc32": "fba55dd8",
+            "output_size": 33554432
           }
         }
       ],

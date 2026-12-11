@@ -22,6 +22,10 @@ Built in a temp dir, validated, then swapped in by rename. The replaced catalogu
 (dotfile, not deployed). If validation fails nothing is replaced.
 
 ## Failure policy
+
+The workflow runs every six hours with 80 pages per metadata provider. Half the page budget sweeps all URLs in rotating six-hour windows; remaining slots prefer new entries. At a stable sitemap size N, every URL is revisited within `ceil(N / floor(max_pages / 2))` windows (about ten days for 1,600 URLs). Failed requests keep previous fields and can delay freshness. This does not guarantee immediate detection of every hack update.
+
+The `developer` provider queries the ten most recent releases of each curated repository in `data/developers.json` every run. It accepts only BPS/UPS creator assets whose checksums and source size/CRC match the declared base ROM. SHA-256 digests allow validated patches to be reused while release notes refresh. Previously verified versions remain available for identification and updates. No ROMs are fetched. Provider failure retains the previous developer records.
 * A provider that fails (or is skipped) keeps the records it contributed to the previous catalogue (rebuilt from field-level
   provenance); manifest records `status: error|skipped` and keeps its last `last_success`.
 * A game absent from every source while all its providers succeeded is kept one more run with `"stale": true`, then removed.

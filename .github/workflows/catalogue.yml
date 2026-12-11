@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       full_refresh:
@@ -39,7 +39,7 @@ jobs:
           FULL_REFRESH: ${{ inputs.full_refresh && '--full-refresh' || '' }}
         # A 404 on the live manifest (first run) is tolerated; any other previous-fetch failure aborts the build
         # so a transient outage can never publish a catalogue with games dropped.
-        run: python -m pokehub_catalogue build --out dist --previous "$PREVIOUS_URL" $FULL_REFRESH
+        run: python -m pokehub_catalogue build --out dist --previous "$PREVIOUS_URL" --max-pages 80 $FULL_REFRESH
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -1,0 +1,5 @@
+[
+  {"id":"wishes-of-tomorrow","title":"Pokémon Wishes of Tomorrow","repository":"jmaloney95/Wishes-Game","asset_pattern":"wishes-of-tomorrow-.*\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"},
+  {"id":"pokemon-crestfall","title":"Pokémon Crestfall","repository":"grandmatuffits/pokeemerald-crestfall","asset_pattern":"pokemon_crestfall\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"},
+  {"id":"emerald-battle-frontier","title":"Pokémon Emerald Battle Frontier","repository":"Michelleeby/pokemon-emerald-battle-frontier","asset_pattern":"pokemon-emerald-battle-frontier\\.bps","base_rom":"pokemon-emerald-usa","platform":"gba","base_game":"pokemon-emerald"}
+]

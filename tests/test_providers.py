@@ -61,12 +61,12 @@ def test_pokesmith_page_cap():
     assert len([u for u, _ in http.net.calls if "/hacks/" in u]) == 2
 
 
-def test_pokesmith_reuses_cached_page_fields():
+def test_pokesmith_refreshes_cached_page_fields():
     http = make_http(pokesmith_routes())
     prev = {"x": {"id": "x", "sources": [{"provider": "pokesmith", "external_id": "pokemon-crestfall"}],
                   "provenance": {"platform": "pokesmith", "title": "pokesmith"}, "platform": "gba", "title": "Pokemon Crestfall"}}
     raws = {r.external_id: r for r in PokesmithProvider().fetch(ctx(http, max_pages=10, previous=prev))}
-    assert not any(u.endswith("pokemon-crestfall") for u, _ in http.net.calls)
+    assert any(u.endswith("pokemon-crestfall") for u, _ in http.net.calls)
     assert raws["pokemon-crestfall"].data["platform"] == "gba"
 
 
