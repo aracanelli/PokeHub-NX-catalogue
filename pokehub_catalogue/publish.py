@@ -200,12 +200,16 @@ def build(*, out: Path, previous: str | None, provider_ids: list[str] | None = N
         try:
             got = p.fetch(ctx)
             raws += got
-            status[pid] = {"id": pid, "status": "ok", "last_success": stamp, "count": len(got)}
+            failures = getattr(p, "partial_errors", [])
+            status[pid] = {"id": pid, "status": "partial" if failures else "ok", "last_success": stamp, "count": len(got)}
+            if failures:
+                status[pid]["failed_games"] = [f["id"] for f in failures]
+                status[pid]["error"] = "; ".join(f["id"] + ": " + f["error"] for f in failures)[:300]
             log("provider_ok", provider=pid, count=len(got))
         except Exception as e:  # provider isolation: any failure falls back to previous data
             status[pid] = {"id": pid, "status": "error", "error": f"{type(e).__name__}: {e}"[:300]}
             log("provider_failed", level="error", provider=pid, error=str(e))
-    succeeded = {pid for pid, s in status.items() if s["status"] == "ok"}
+    succeeded = {pid for pid, s in status.items() if s["status"] in ("ok", "partial")}
 
     # Reuse previous contributions of providers that did not succeed (failed, skipped, or not selected).
     reused = 0
@@ -219,7 +223,8 @@ def build(*, out: Path, previous: str | None, provider_ids: list[str] | None = N
         if st["status"] != "ok":
             old = prev_status.get(pid, {})
             st["last_success"] = old.get("last_success")
-            st["count"] = old.get("count")
+            if st["status"] != "partial":
+                st["count"] = old.get("count")
     ovr_path = data_dir / "overrides.json"
     ovr = json.loads(ovr_path.read_text(encoding="utf-8")) if ovr_path.exists() else {}
     prev_ids = {(s["provider"], s.get("external_id")): rec["id"] for rec in prev_games.values() for s in rec.get("sources", [])}

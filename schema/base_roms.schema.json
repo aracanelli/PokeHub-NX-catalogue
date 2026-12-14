@@ -69,7 +69,7 @@
             "pattern": "^[0-9a-f]{8}$"
           },
           "sha1": {
-            "type": "string",
+            "type": ["string", "null"],
             "pattern": "^[0-9a-f]{40}$"
           },
           "md5": {
@@ -94,7 +94,14 @@
               "null"
             ]
           }
-        }
+        },
+        "allOf": [{
+          "if": {"properties": {"sha1": {"type": "null"}}, "required": ["sha1"]},
+          "then": {"required": ["crc32", "size"], "properties": {
+            "crc32": {"type": "string", "pattern": "^[0-9a-f]{8}$"},
+            "size": {"type": "integer", "minimum": 1}
+          }}
+        }]
       }
     }
   }

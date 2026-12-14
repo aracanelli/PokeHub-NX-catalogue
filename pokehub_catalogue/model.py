@@ -61,6 +61,19 @@ def slugify(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", strip_accents(s).lower()).strip("-")
 
 
+def canonical_base_game(value: str) -> str:
+    """Normalize game names, never infer an exact ROM revision or a hack/fork base."""
+    value = slugify(value)
+    name = value.removeprefix("pokemon-")
+    name = re.sub(r"^(fire|leaf|heart|soul)-(red|green|gold|silver)(?=-|$)", r"\1\2", name)
+    if name == "firered-v1-0-squirrels-clean-rom-required-for-patching":
+        name = "firered"
+    name = re.sub(r"-(?:usa|europe|world)$", "", name)
+    known = {"red", "blue", "yellow", "gold", "silver", "crystal", "ruby", "sapphire", "emerald",
+             "firered", "leafgreen", "diamond", "pearl", "platinum", "heartgold", "soulsilver", "black", "white", "black-2", "white-2"}
+    return "pokemon-" + name if name in known else value
+
+
 _VER = re.compile(r"\bv\d+(?:\.\d+)*[a-z]?\b|\b\d+\.\d+(?:\.\d+)*[a-z]?\b")
 _PAREN_DIGIT = re.compile(r"\([^)]*\d[^)]*\)")
 MARKERS = {"redux", "remake", "plus", "dx", "translation", "translated", "hard", "easy", "hardcore",

@@ -219,13 +219,13 @@
       "region": "USA",
       "revision": null,
       "game_code": null,
-      "size": null,
+      "size": 134217728,
       "crc32": "c180a0e9",
       "sha1": "4fcded0e2713dc03929845de631d0932ea2b5a37",
       "md5": null,
       "source": "https://github.com/pret/pokeheartgold",
       "verified": true,
-      "crc32_source": "Hackdex baseRoms.ts (secondary; not cross-checked against the No-Intro DAT)"
+      "crc32_source": "Kindred Gold official latest.json base fingerprints and checksum-valid BPS source footer; https://kindredgold.net/download/latest.json"
     },
     {
       "id": "pokemon-soulsilver-usa",
@@ -283,13 +283,45 @@
       "region": null,
       "revision": null,
       "game_code": null,
-      "size": null,
-      "crc32": null,
+      "size": 1048576,
+      "crc32": "9f7fdd53",
       "sha1": "ea9bcae617fdf159b045185467ae58b2e4a48b9a",
       "md5": null,
       "source": "https://github.com/pret/pokered/blob/master/roms.sha1",
       "verified": true,
-      "crc32_source": "Unknown; exact SHA-1 verified against pret/pokered and creator Kanto Expansion Pak v1.3.1 release notes."
+      "crc32_source": "Creator Shin README exact Red SHA-1/CRC and checksum-valid BPS source footer; https://github.com/jojobear13/shinpokered#patch-info"
+    },
+    {
+      "id": "pokemon-yellow-english",
+      "game": "pokemon-yellow",
+      "name": "Pokémon Yellow (English; exact SHA-1)",
+      "platform": "gbc",
+      "region": null,
+      "revision": null,
+      "game_code": null,
+      "size": null,
+      "crc32": null,
+      "sha1": "cc7d03262ebfaf2f06772c1a480c7d9d5f4a38e1",
+      "md5": null,
+      "source": "https://github.com/pret/pokeyellow/blob/master/roms.sha1",
+      "verified": true,
+      "crc32_source": "Unknown; SHA-1 independently confirmed in ExtremeYellow V1.4 tag roms.sha1."
+    },
+    {
+      "id": "pokemon-unbound-2-1-1-1",
+      "game": "pokemon-unbound",
+      "name": "Pokémon Unbound 2.1.1.1 (required patched base)",
+      "platform": "gba",
+      "region": null,
+      "revision": "2.1.1.1",
+      "game_code": null,
+      "sha1": null,
+      "md5": null,
+      "crc32": "4b3d4957",
+      "size": 33554432,
+      "verified": false,
+      "source": "https://codeberg.org/Alphapenguin42/unbound-za-megas",
+      "crc32_source": "Creator README declares exact required Unbound version/CRC; BPS source footer confirms CRC and size. SHA-1 unknown."
     }
   ]
 }

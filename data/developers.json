@@ -142,5 +142,133 @@
     "base_game": "pokemon-red",
     "platform": "gbc",
     "base_rom": "pokemon-red-english"
+  },
+  {
+    "id": "mercury-azoth",
+    "title": "Pokémon Mercury (Azoth)",
+    "repository": "RiFa-Innovation/pkmn-azoth-translation",
+    "version_pattern": "(beta-[0-9]+)",
+    "channel_source": "github",
+    "asset_pattern": "Pokemon-Azoth-English-beta-[0-9]+\\.bps",
+    "base_rom": "pokemon-firered-usa-rev0",
+    "platform": "gba",
+    "base_game": "pokemon-firered"
+  },
+  {
+    "id": "emerald-imperium",
+    "title": "Pokemon Emerald Imperium",
+    "discovery_url": "https://danayatsuta.github.io/emerald-imperium-patcher/",
+    "download_url": "patches.zip",
+    "download_pattern": "file:\\s*\"(?P<file>emerald_imperium_v(?P<version>[0-9]+(?:\\.[0-9]+)*)\\.bps)\"",
+    "asset_pattern": "patches\\.zip",
+    "archive_member_template": "emerald_imperium_v{version}.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "shin-pokemon-red-blue-green",
+    "title": "Shin Pokemon Red/Blue/Green",
+    "repository": "jojobear13/shinpokered",
+    "directory": "patches_and_info",
+    "ref": "master",
+    "file_pattern": "shin_pokemon_red_v(?P<version>[0-9]+(?:\\.[0-9]+)*)\\.bps",
+    "asset_pattern": "shin_pokemon_red_v[0-9.]+\\.bps",
+    "base_rom": "pokemon-red-english",
+    "platform": "gbc",
+    "base_game": "pokemon-red"
+  },
+  {
+    "id": "extreme-yellow",
+    "title": "Pokemon Extreme Yellow",
+    "repository": "RainbowMetalPigeon/ExtremeYellow",
+    "version_pattern": "V([0-9]+(?:\\.[0-9]+)*)",
+    "asset_pattern": "Pokemon_Extreme_Yellow_V[0-9.]+_patch\\.ips",
+    "format": "ips",
+    "source_sha1_path": "roms.sha1",
+    "source_sha1_pattern": "^([a-f0-9]{40})\\s+\\*pokeyellow\\.gbc$",
+    "base_rom": "pokemon-yellow-english",
+    "platform": "gbc",
+    "base_game": "pokemon-yellow"
+  },
+  {
+    "id": "epsilon-emerald",
+    "title": "Pokemon Epsilon Emerald",
+    "discovery_url": "https://aarant.github.io/romhack-pages/CHANGELOG",
+    "download_url": "https://aarant.github.io/romhack-pages/assets/patches/pokeepsilon.bps",
+    "download_pattern": "<h2 id=\"v[0-9]+\">v(?P<version>[0-9]+(?:\\.[0-9]+)*)</h2>",
+    "asset_pattern": "pokeepsilon\\.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "team-rocket-edition-final-public-patch",
+    "title": "Pokémon: Team Rocket Edition — Final public patch",
+    "discovery_url": "https://rocket-edition.com/download/",
+    "download_pattern": "(?s)patch:\\s*['\\\"](?P<file>/patches/Rocket_Edition_FINAL_v[0-9]+\\.ips)['\\\"].*?name:\\s*['\\\"]Rocket Edition FINAL v(?P<version>[0-9]+(?:\\.[0-9]+)*)['\\\"]",
+    "asset_pattern": "Rocket_Edition_FINAL_v[0-9]+\\.ips",
+    "format": "ips",
+    "source_crc32_pattern": "name:\\s*'Rocket Edition FINAL v[0-9.]+'\\s*,\\s*crc:\\s*0x([a-f0-9]{8})",
+    "base_rom": "pokemon-firered-usa-rev0",
+    "platform": "gba",
+    "base_game": "pokemon-firered"
+  },
+  {
+    "id": "monomyth",
+    "title": "Pokemon Monomyth",
+    "discovery_url": "https://monomyth.jp/download",
+    "download_pattern": "(?s)patchFile:\\s*\"(?P<file>https://cdn\\.monomyth\\.jp/patches/monomyth_v[0-9_]+\\.bps)\",\\s*name:\\s*\"Pokémon Monomyth \\(Version (?P<version>[0-9]+(?:\\.[0-9]+)*)\\)\"",
+    "download_hosts": [
+      "cdn.monomyth.jp"
+    ],
+    "asset_pattern": "monomyth_v[0-9_]+\\.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "spinspinspin",
+    "title": "Pokemon SpinSpinSpin",
+    "discovery_url": "https://teamaquashideout.github.io/tah-patchsite/hacks/spinspinspin/patches.info",
+    "download_pattern": "(?s)\"file\":\\s*\"(?P<file>\\./patches\\.zip)\".*?\"outputName\":\\s*\"pokemon_spinspinspin_(?P<version>[0-9]+(?:\\.[0-9]+)*)\"",
+    "asset_pattern": "patches\\.zip",
+    "archive_member_template": "spinspinspin-v{version}.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "unbound-za-update",
+    "title": "Pokémon Unbound ZA Update",
+    "discovery_url": "https://codeberg.org/Alphapenguin42/unbound-za-megas/releases",
+    "download_pattern": "href=\"(?P<file>https://codeberg\\.org/Alphapenguin42/unbound-za-megas/releases/download/v(?P<version>[0-9]+(?:\\.[0-9]+)*)/unbound-za-megas-v[0-9.]+\\.bps)\"",
+    "asset_pattern": "unbound-za-megas-v[0-9.]+\\.bps",
+    "base_rom": "pokemon-unbound-2-1-1-1",
+    "platform": "gba",
+    "base_game": "pokemon-unbound"
+  },
+  {
+    "id": "kindred-gold",
+    "title": "Pokemon Kindred Gold",
+    "discovery_url": "https://kindredgold.net/download/latest.json",
+    "manifest_format": "base-rom-patch",
+    "asset_pattern": "KindredGold-[0-9.]+\\.bps",
+    "base_rom": "pokemon-heartgold-usa",
+    "platform": "nds",
+    "base_game": "pokemon-heartgold",
+    "asset_template": "KindredGold-{version}.bps"
+  },
+  {
+    "id": "r-o-w-e-real-open-world-experience-mega-update-source-edition",
+    "title": "Pokémon R.O.W.E.",
+    "discovery_url": "https://belialclover.github.io/Rowe-Patcher/",
+    "download_pattern": "file:'(?P<file>\\./patches/pkmn_rowe_experimental\\.ups)',\\s*name:'Pokemon ROWE v(?P<version>[0-9]+(?:\\.[0-9]+)* - Experimental)'",
+    "version_pattern": "(.+)",
+    "channel": "prerelease",
+    "asset_pattern": "pkmn_rowe_experimental\\.ups",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
   }
 ]

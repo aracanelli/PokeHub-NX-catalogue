@@ -42,3 +42,18 @@ def test_ips_framing_rejects_truncated_payloads_and_preserves_unknown_base_size(
     for invalid in [b'PATCH', patch[:-1], patch + b'x', b'PATCH\0\0\0\0\0\0\0\0EOF']:
         with pytest.raises(ValueError):
             ips_target_size(invalid)
+
+
+def test_ips_source_hash_can_come_from_immutable_creator_tag_file(tmp_path):
+    import hashlib
+    game,base,release,routes=setup(tmp_path)
+    game.update(format='ips',source_sha1_path='roms.sha1',source_sha1_pattern=r'^([a-f0-9]{40}) \*source\.gbc$',asset_pattern=r'test\.ips')
+    base['sha1']='a'*40
+    patch=b'PATCHEOF'
+    asset=release['assets'][0]
+    asset.update(name='test.ips',size=len(patch),digest='sha256:'+hashlib.sha256(patch).hexdigest(),
+                 browser_download_url=asset['browser_download_url'].replace('.bps','.ips'))
+    routes.update({asset['browser_download_url']:(200,patch),
+        'https://api.github.com/repos/creator/test/releases?per_page=10':(200,json.dumps([release])),
+        'https://raw.githubusercontent.com/creator/test/v2.0/roms.sha1':(200,base['sha1']+' *source.gbc\n')})
+    assert DeveloperProvider().fetch_game(FetchContext(http=make_http(routes)),game,base).data['versions'][0]['verified']

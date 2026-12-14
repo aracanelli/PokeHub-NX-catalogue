@@ -8,10 +8,11 @@ Conflicts: highest provider reliability wins per field; lists (alt/tags/links/so
 from __future__ import annotations
 
 from difflib import SequenceMatcher
+from dataclasses import replace
 from urllib.parse import urlsplit
 
 from .model import (BLOCK_FIELDS, RELIABILITY, SCALAR_FIELDS, UNION_FIELDS, Game, RawGame, normalize_title,
-                    slugify, title_markers)
+                    slugify, title_markers, canonical_base_game)
 
 FUZZY = 0.93
 
@@ -56,6 +57,8 @@ def match_reason(a: RawGame, b: RawGame, ovr: dict) -> str | None:
         return None
     for fld in ("platform", "base_game"):
         x, y = a.get(fld), b.get(fld)
+        if fld == "base_game":
+            x, y = canonical_base_game(x) if x else x, canonical_base_game(y) if y else y
         if x and y and x != y:
             return None
     if official_urls(a) & official_urls(b):
@@ -64,7 +67,7 @@ def match_reason(a: RawGame, b: RawGame, ovr: dict) -> str | None:
     nb = {normalize_title(t) for t in tb}
     if (na & nb) - {""}:
         return "title"
-    if a.get("platform") and a.get("platform") == b.get("platform") and a.get("base_game") and a.get("base_game") == b.get("base_game"):
+    if a.get("platform") and a.get("platform") == b.get("platform") and a.get("base_game") and canonical_base_game(a.get("base_game")) == canonical_base_game(b.get("base_game") or ""):
         if any(SequenceMatcher(None, x, y).ratio() >= FUZZY for x in na for y in nb if x and y):
             return "fuzzy"
     return None
@@ -84,7 +87,7 @@ def cluster(raws: list[RawGame], ovr: dict) -> list[list[RawGame]]:
             members = c + [r]
             if len({x.get("platform") for x in members if x.get("platform")}) > 1:
                 continue
-            if len({x.get("base_game") for x in members if x.get("base_game")}) > 1:
+            if len({canonical_base_game(x.get("base_game")) for x in members if x.get("base_game")}) > 1:
                 continue
             hit = c
             break
@@ -108,6 +111,8 @@ def build_game(members: list[RawGame]) -> Game:
             if not _empty(m.data.get(f)):
                 rec[f], prov[f] = m.data[f], m.provider
                 break
+    if rec.get("base_game"):
+        rec["base_game"] = canonical_base_game(rec["base_game"])
     for f in BLOCK_FIELDS:
         for m in members:
             if not _empty(m.data.get(f)):
@@ -149,6 +154,7 @@ def apply_overrides(game: Game, ovr: dict) -> None:
 def merge(raws: list[RawGame], overrides: dict | None = None, prev_ids: dict | None = None) -> list[Game]:
     """prev_ids: (provider, external_id) -> id issued by the previous catalogue (keeps ids stable)."""
     ovr = overrides or {}
+    raws = [replace(r, data={**r.data, **ovr.get("source_fields", {}).get(ref(r), {})}) for r in raws]
     prev_ids = prev_ids or {}
     raws = sorted(raws, key=lambda r: (-rank(r), r.provider, r.external_id))
     games: list[Game] = []

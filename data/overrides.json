@@ -1,5 +1,13 @@
 {
   "force_merge": [],
   "force_split": [],
-  "fields": {}
+  "fields": {},
+  "source_fields": {
+    "pokepatched:shin-pokemon-red-blue-green": {
+      "base_game": "pokemon-red"
+    },
+    "pokesmith:pokemon-unbound-za-update": {
+      "base_game": "pokemon-unbound"
+    }
+  }
 }

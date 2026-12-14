@@ -3,6 +3,8 @@
 Builds the static JSON catalogue (`catalogue/v1/`) consumed by the Switch client. Contract: `docs/CATALOGUE_SCHEMA.md`;
 JSON Schemas (authoritative, enforced before every write): `schema/*.schema.json`. Python 3.10+, deps: `jsonschema` (+ `pytest`).
 
+Individual creator outages retain that game's previously verified contribution while other creators update. The manifest reports `partial` and `failed_games`, preserving the last fully successful timestamp. New routes without any verified version still fail the publication gate.
+
 ```
 pip install -r requirements.txt
 cd catalogue
@@ -22,6 +24,14 @@ Built in a temp dir, validated, then swapped in by rename. The replaced catalogu
 (dotfile, not deployed). If validation fails nothing is replaced.
 
 ## Failure policy
+
+December 14 route discovery additionally supports GitHub `directory`/`ref`/`file_pattern` listings (file bytes must match their Git blob SHA), a reviewed `download_url` alongside version-only discovery, exact `download_hosts` for creator CDNs, `archive_member_template` for versioned members in a shared ZIP, and creator `manifest_format: "base-rom-patch"` metadata. Shared ZIPs are downloaded once and every explicitly listed version/member is verified. Manifests bind base SHA-1/CRC/size, patch SHA-256/size and output CRC/size/SHA-1/SHA-256; `asset_template` binds filename to version.
+
+Curated `channel_source: "github"` uses the creator's explicit prerelease flag while retaining the original version label (Mercury's `beta-33` remains named beta-33). An explicit `channel: "prerelease"` keeps ROWE Experimental opt-in. IPS base evidence may come from an immutable tag's `source_sha1_path` or an exact patcher `source_crc32_pattern`; unrelated example CRCs are not accepted.
+
+`data/overrides.json` may include `source_fields`, keyed by `provider:external_id`, for reviewed corrections before identity matching. Known game-name aliases normalize without guessing ROM revisions or stripping hack/fork suffixes. These corrections repair wrong base-game metadata for Shin and Unbound ZA; install bases still use exact fingerprints.
+
+Base ROM `sha1` may be null only with a valid CRC32 and exact positive size. This supports creator-declared patched prerequisites such as Unbound 2.1.1.1, supplied by the user. No prerequisite ROM is distributed or fetched. Its SHA-1 stays unknown; the client recognizes it by CRC plus size. This does not promise assembly from FireRed when the first-stage patch source is inaccessible.
 
 Curated IPS releases must declare the exact configured base SHA-1 in the release text and pass IPS framing validation. The publisher records patch SHA-256 without inventing an output checksum or unknown base size. Managed installs can track those versions, but identifying arbitrary pre-existing IPS outputs needs a separately verified output fingerprint. Older IPS releases lacking exact base evidence are skipped.
 

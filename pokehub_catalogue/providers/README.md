@@ -6,6 +6,10 @@ override > manual (100) > developer (80) > hackdex (60) > pokesmith (50) > pokep
 
 ## Implemented
 
+The allowlist now contains 25 creator/organizer routes, including experimental ROWE. Reviewed discovery covers versioned repository files (Git blob identity checked), shared ZIP members, explicit creator CDN hosts, and release-bound manifests. IPS accepts creator-declared exact source SHA-1 or CRC plus known size; output fingerprints remain unknown unless published. Unbound ZA requires an existing Unbound 2.1.1.1 ROM; no stock-base assembly is claimed.
+
+A failed creator retains its previous verified version contribution while other creators continue updating. The manifest reports `partial`, `failed_games`, and the last fully successful timestamp. A newly configured route with no verified patch still prevents publication through the creator verification gate.
+
 `developer` (rank 80) reads curated creator releases/pages and organizer-authorized patcher manifests. BPS/UPS assets (raw or one selected ZIP member) require patch/source CRC and size checks. Creator xdelta manifests must bind the exact release/base/patch/output SHA-256 and supported VCDIFF framing. IPS requires an exact base SHA-1 declared in that release and valid record framing; no output fingerprint is invented. `data/developers.json` is the reviewed allowlist; no scraped third-party download becomes automatically installable. PokeSmith and Pokepatched use bounded rotation that includes known pages.
 
 | id | reliability | rate limit | network | notes |
