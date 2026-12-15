@@ -451,5 +451,24 @@
     "save_compat": "potentially_incompatible",
     "save_compat_notes": "Creator warns the 50-slot bag can replace/remove old bag items. Existing saves and ROMs remain backed up; a fresh save avoids inherited bag corruption.",
     "save_compat_source": "https://github.com/CreamElDudJafar/SHF-Kaizo-Patches#readme"
+  },
+  {
+    "id": "sword-and-shield-ultimate-plus",
+    "title": "Pokemon Sword and Shield Ultimate Plus",
+    "repository": "Ddaretrogamer/Sword-and-Shield-Ultimate-Plus",
+    "asset_pattern": "Sword\\.and\\.Shield\\.Ultimate\\.Plus\\.English\\.v[0-9.]+\\.Patches\\.Release\\.zip",
+    "archive_member_template": "Sword and Shield Ultimate Plus English v{version} 1636 Squirrels(U).bps",
+    "base_rom": "pokemon-firered-usa-rev0",
+    "platform": "gba",
+    "base_game": "pokemon-firered",
+    "languages": [
+      "en"
+    ],
+    "variant_label": "English standard edition (FireRed 1.0)",
+    "authors": [
+      "Pclg",
+      "Jeanstars",
+      "Phantonomy (English translation)"
+    ]
   }
 ]
