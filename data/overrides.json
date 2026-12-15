@@ -8,6 +8,9 @@
     },
     "pokesmith:pokemon-unbound-za-update": {
       "base_game": "pokemon-unbound"
+    },
+    "pokesmith:dreamstone-mysteries": {
+      "base_game": "pokemon-emerald"
     }
   }
 }

@@ -200,6 +200,7 @@
         "properties": {
           "version": {
             "type": "string",
+            "description": "Creator release label, or patch-sha256-<full lowercase SHA-256> for a reviewed unnumbered patch revision. History supplies ordering; this is not an invented game version.",
             "minLength": 1
           },
           "channel": {

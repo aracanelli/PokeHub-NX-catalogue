@@ -7,7 +7,7 @@ import json
 import re
 import zipfile
 from copy import deepcopy
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import quote, urlsplit
 
 from ..http import HttpError
 from ..log import log
@@ -15,14 +15,7 @@ from ..model import RELIABILITY, RawGame
 from ..verify import CAP, ips_target_size, patch_footer, vcdiff_target_size
 from ..versioning import is_prerelease, order_versions
 from . import FetchContext, Provider
-
-
-def creator_url(game, official, path):
-    url = urljoin(official, path)
-    hosts = {urlsplit(official).netloc.lower(), *game.get("download_hosts", [])}
-    if urlsplit(url).scheme != "https" or urlsplit(url).netloc.lower() not in hosts:
-        raise HttpError("creator download left its curated host")
-    return url
+from .creator_manifests import creator_url, manifest_releases
 
 
 class DeveloperProvider(Provider):
@@ -58,7 +51,7 @@ class DeveloperProvider(Provider):
                 raise HttpError("invalid curated repository")
             official = f"https://github.com/{repo}"
             if game.get("directory"):
-                directory = game["directory"].strip("/")
+                directory = "" if game["directory"] == "." else game["directory"].strip("/")
                 ref = game["ref"]
                 response = ctx.http.get(f"https://api.github.com/repos/{repo}/contents/{quote(directory, safe='/')}?ref={quote(ref, safe='')}")
             else:
@@ -93,6 +86,8 @@ class DeveloperProvider(Provider):
                     "body": "\n".join(doc.get("changes", [])), "declared_output": doc["rom"],
                     "assets": [{"name": urlsplit(url).path.rsplit("/", 1)[-1], "size": doc["patch"]["size"],
                                 "browser_download_url": url, "digest": "sha256:" + doc["patch"]["sha256"]}]})
+            elif game.get("manifest_format"):
+                releases = manifest_releases(game, base, response, ctx.http)
             else:
                 for match in re.finditer(game["download_pattern"], response.body.decode("utf-8")):
                     url = creator_url(game, official, game.get("download_url") or match.group("file"))
@@ -134,10 +129,17 @@ class DeveloperProvider(Provider):
                     if source_response.status != 200:
                         raise HttpError("creator base hash file unavailable")
                     source = source_response.text()
-                crc_source = bool(game.get("source_crc32_pattern"))
-                declared = re.findall(game.get("source_crc32_pattern") or game["source_sha1_pattern"], source, re.I | re.M)
-                expected = base.get("crc32") if crc_source else base.get("sha1")
-                if len(declared) != 1 or declared[0].lower() != expected or (crc_source and not base.get("size")):
+                label_source = game.get("source_label_pattern")
+                if label_source:
+                    evidence = ctx.http.get(game["source_evidence_url"])
+                    source_ok = (evidence.status == 200 and game["source_label_sha1"] == base.get("sha1")
+                                 and bool(re.search(label_source, evidence.text(), re.I | re.M)))
+                else:
+                    crc_source = bool(game.get("source_crc32_pattern"))
+                    declared = re.findall(game.get("source_crc32_pattern") or game["source_sha1_pattern"], source, re.I | re.M)
+                    expected = base.get("crc32") if crc_source else base.get("sha1")
+                    source_ok = len(declared) == 1 and declared[0].lower() == expected and (not crc_source or bool(base.get("size")))
+                if not source_ok:
                     if accepted:
                         continue  # Older IPS releases without exact base evidence are not guessed.
                     raise HttpError("IPS source does not declare the exact configured base fingerprint")
@@ -156,7 +158,8 @@ class DeveloperProvider(Provider):
                         or not 0 < manifest["decodedRomBytes"] <= 4294967295):
                     raise HttpError("invalid creator output manifest")
             url = asset["browser_download_url"]
-            prefix = (f"https://raw.githubusercontent.com/{repo}/{quote(game['ref'], safe='')}/{quote(game['directory'].strip('/'), safe='/')}/" if game.get("directory") else
+            directory_path = "" if game.get("directory") == "." else game.get("directory", "").strip("/")
+            prefix = (f"https://raw.githubusercontent.com/{repo}/{quote(game['ref'], safe='')}/" + (quote(directory_path, safe='/') + "/" if directory_path else "") if game.get("directory") else
                       f"https://github.com/{repo}/releases/download/{quote(tag, safe='')}/" if repo
                       else "https://" + urlsplit(url).netloc + "/")
             if not url.startswith(prefix) or not asset["name"].lower().endswith((".bps", ".ups", ".zip", ".xdelta", ".ips")):
@@ -170,7 +173,9 @@ class DeveloperProvider(Provider):
                        (game.get("channel_source") != "github" and is_prerelease(version)) else "stable")
             if game.get("channel"):
                 channel = game["channel"]
-            release_order.append(version)
+            revision = game.get("version_source") == "patch-sha256"
+            if revision and re.fullmatch(r"sha256:[0-9a-f]{64}", asset.get("digest") or ""):
+                version = "patch-sha256-" + asset["digest"][7:]
             old = versions.get(version)
             # GitHub supplies a SHA-256 digest for immutable release assets. A changed digest forces revalidation.
             if old and not manifest and not release.get("declared_output") and asset.get("digest") == "sha256:" + old["variants"][0]["install"]["steps"][0]["sha256"]:
@@ -178,6 +183,10 @@ class DeveloperProvider(Provider):
                 old["changelog"] = (release.get("body") or "")[:16000]
                 old["changelog_url"] = release["html_url"]
                 old["date"] = (release.get("published_at") or "")[:10] or None
+                for field in ("save_compat", "save_compat_notes", "save_compat_source"):
+                    if field in game:
+                        old[field] = game[field]
+                release_order.append(version)
                 accepted += 1
                 continue
             limit = ctx.http.max_bytes
@@ -197,6 +206,9 @@ class DeveloperProvider(Provider):
                 blob = hashlib.sha1(b"blob " + str(len(patch.body)).encode() + b"\0" + patch.body).hexdigest()
                 if blob != asset["git_blob"]:
                     raise HttpError("creator file changed since repository listing")
+            if revision:
+                version = "patch-sha256-" + sha
+            release_order.append(version)
             data = patch.body
             member = None
             if asset["name"].lower().endswith(".zip"):
@@ -218,12 +230,22 @@ class DeveloperProvider(Provider):
                     install["output_size"] = size
                 fmt = "ips"
                 notes = "Creator declares the base fingerprint; patch SHA-256 and IPS framing verified. No output checksum published; external ROM version identification unavailable. Runtime untested."
+                if game.get("source_label_pattern"):
+                    notes = "Creator names the exact base game/revision, mapped to its independently reviewed SHA-1; patch SHA-256 and IPS framing verified. No output checksum published; arbitrary external ROM version unknown. Runtime untested."
             elif output:
                 if sha != output["sha256"] or vcdiff_target_size(data) != manifest["decodedRomBytes"]:
                     raise HttpError("xdelta patch does not match creator release manifest")
                 install.update(output_sha256=output["decodedRomSha256"], output_size=manifest["decodedRomBytes"])
                 fmt = "xdelta"
                 notes = "Creator-declared exact base, patch SHA-256, VCDIFF framing and declared output SHA-256/size checked. ROM application/runtime untested."
+            elif game.get("format") == "xdelta":
+                target = release.get("declared_output") or {}
+                size = vcdiff_target_size(data, allow_lzma=game.get("allow_lzma", False))
+                if not re.fullmatch(r"[0-9a-f]{40}", target.get("sha1", "")):
+                    raise HttpError("creator xdelta output SHA-1 missing")
+                install.update(output_sha1=target["sha1"], output_size=size)
+                fmt = "xdelta"
+                notes = "Creator base evidence, patch SHA-256, VCDIFF framing/sections and declared output SHA-1 checked. Updated LZMA-capable client required; runtime untested."
             else:
                 footer = patch_footer(data)
                 if (not footer.get("patch_crc_ok") or footer["src_crc32"] != base.get("crc32")
@@ -232,9 +254,11 @@ class DeveloperProvider(Provider):
                 install.update(output_crc32=footer["dst_crc32"], output_size=footer["target_size"])
                 if release.get("declared_output"):
                     declared = release["declared_output"]
-                    if declared["crc32"] != footer["dst_crc32"] or declared["size"] != footer["target_size"]:
+                    if declared.get("crc32", footer["dst_crc32"]) != footer["dst_crc32"] or declared.get("size", footer["target_size"]) != footer["target_size"]:
                         raise HttpError("creator manifest target disagrees with patch footer")
                     for field, length in (("sha1", 40), ("sha256", 64)):
+                        if field not in declared:
+                            continue
                         if not re.fullmatch(r"[0-9a-f]{%d}" % length, declared.get(field, "")):
                             raise HttpError("invalid creator target hash")
                         install["output_" + field] = declared[field]
@@ -243,13 +267,18 @@ class DeveloperProvider(Provider):
             install["steps"] = [{"format": fmt, "url": url, "sha256": sha, "size": len(patch.body)}]
             if member:
                 install["steps"][0]["archive_member"] = member
+            if revision:
+                notes = "No numbered upstream game version. This patch revision is its exact SHA-256; observed revision history determines updates. " + notes
             versions[version] = {"version": version,
                 "channel": channel,
                 "date": (release.get("published_at") or "")[:10] or None,
                 "changelog": (release.get("body") or "")[:16000], "changelog_url": release["html_url"],
-                "save_compat": "unknown", "verified": True, "provider": self.id,
+                "save_compat": game.get("save_compat", "unknown"), "verified": True, "provider": self.id,
                 "notes": notes,
-                "variants": [{"id": "standard", "label": "Standard", "default": True, "install": install}]}
+                "variants": [{"id": game.get("variant_id", "standard"), "label": game.get("variant_label", "Standard"), "default": True, "install": install}]}
+            if game.get("save_compat_notes"):
+                versions[version]["save_compat_notes"] = game["save_compat_notes"]
+                versions[version]["save_compat_source"] = game["save_compat_source"]
             accepted += 1
         if not accepted:
             raise HttpError("no verified release patches found")
@@ -262,4 +291,8 @@ class DeveloperProvider(Provider):
                 "engine": "rom-patch", "versions": order_versions(history),
                 "links": [{"kind": "official", "url": official, "label": "Creator releases"}],
                 "runtime": {"recommended": runtime, "compat": [{"runtime": runtime, "status": "untested"}]}}
+        if game.get("languages"):
+            data["languages"] = game["languages"]
+        if game.get("authors"):
+            data["authors"] = game["authors"]
         return RawGame(self.id, game["id"], official, data, pinned_id=game["id"])

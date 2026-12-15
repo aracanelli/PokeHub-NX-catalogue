@@ -6,6 +6,8 @@ override > manual (100) > developer (80) > hackdex (60) > pokesmith (50) > pokep
 
 ## Implemented
 
+December 15 continuation: 33 reviewed routes now include explicit English Quetzal alpha/Origin HeartGold RC, separate Spanish Ghost Grey, unnumbered Dreamstone/Evolved and authorized Kaizo maintenance. Patcher feed adapters bind selected project/build/language, base evidence, patch digest and target hashes. Full SHA-256 revision identities track changed mutable patches without invented versions. ID2/LZMA xdelta sections are verified for the updated client; DJW/FGK remain unsupported. Crystal Kaizo's documented save break is marked incompatible.
+
 The allowlist now contains 25 creator/organizer routes, including experimental ROWE. Reviewed discovery covers versioned repository files (Git blob identity checked), shared ZIP members, explicit creator CDN hosts, and release-bound manifests. IPS accepts creator-declared exact source SHA-1 or CRC plus known size; output fingerprints remain unknown unless published. Unbound ZA requires an existing Unbound 2.1.1.1 ROM; no stock-base assembly is claimed.
 
 A failed creator retains its previous verified version contribution while other creators continue updating. The manifest reports `partial`, `failed_games`, and the last fully successful timestamp. A newly configured route with no verified patch still prevents publication through the creator verification gate.

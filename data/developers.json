@@ -270,5 +270,146 @@
     "base_rom": "pokemon-emerald-usa",
     "platform": "gba",
     "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "dreamstone-mysteries",
+    "title": "Pokémon Dreamstone Mysteries",
+    "repository": "dsmyst/dreamstone-mysteries",
+    "version_pattern": "(release)",
+    "version_source": "patch-sha256",
+    "asset_pattern": "Pokemon\\.Dreamstone\\.Mysteries\\.ups",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald"
+  },
+  {
+    "id": "wasteland",
+    "title": "Pokemon Wasteland",
+    "discovery_url": "https://z3bra.org/pokerom/",
+    "download_pattern": "href=\"(?P<file>https://z3bra\\.org/pokerom/wasteland-(?P<version>[0-9]+(?:\\.[0-9]+)*)\\.bps)\"",
+    "asset_pattern": "wasteland-[0-9.]+\\.bps",
+    "base_rom": "pokemon-crystal-usa-rev1",
+    "platform": "gbc",
+    "base_game": "pokemon-crystal"
+  },
+  {
+    "id": "evolved",
+    "title": "Pokemon Evolved",
+    "repository": "AtSign8877/Pokemon-Evolved",
+    "directory": ".",
+    "ref": "main",
+    "file_pattern": "(?P<version>evolutions)\\.ips",
+    "asset_pattern": "evolutions\\.ips",
+    "version_pattern": "(evolutions)",
+    "version_source": "patch-sha256",
+    "format": "ips",
+    "source_evidence_url": "https://raw.githubusercontent.com/AtSign8877/Pokemon-Evolved/main/README.md",
+    "source_label_pattern": "^1\\. Acquire a copy of Pokémon Leafgreen V1\\.1 \\(USA\\)\\s*$",
+    "source_label_sha1": "7862c67bdecbe21d1d69ce082ce34327e1c6ed5e",
+    "base_rom": "pokemon-leafgreen-usa-rev1",
+    "platform": "gba",
+    "base_game": "pokemon-leafgreen"
+  },
+  {
+    "id": "quetzal",
+    "title": "Pokemon Quetzal",
+    "discovery_url": "https://www.pokemonquetzal.app/en/downloads/",
+    "manifest_format": "quetzal",
+    "build": "official",
+    "language": "en",
+    "languages": [
+      "en"
+    ],
+    "download_hosts": [
+      "cdn.pokemonquetzal.app"
+    ],
+    "source_sha256": "a9dec84dfe7f62ab2220bafaef7479da0929d066ece16a6885f6226db19085af",
+    "asset_pattern": "pokemon-en-[a-f0-9]+\\.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald",
+    "variant_label": "English Pokémon edition (alpha)",
+    "channel": "prerelease"
+  },
+  {
+    "id": "origin-heartgold-english",
+    "title": "Pokemon Origin HeartGold English translation",
+    "discovery_url": "https://originheartgold.github.io/patch/latest.json",
+    "manifest_format": "origin-heartgold",
+    "base_evidence_url": "https://originheartgold.github.io/patch/",
+    "source_crc32_pattern": "clean HeartGold \\(USA\\) dump, CRC32\\s*<strong>([0-9A-Fa-f]{8})</strong>",
+    "asset_pattern": "Origin_HeartGold_v[0-9.]+_EN_v[0-9a-z.-]+\\.xdelta",
+    "format": "xdelta",
+    "allow_lzma": true,
+    "languages": [
+      "en"
+    ],
+    "variant_label": "English translation (release candidate)",
+    "base_rom": "pokemon-heartgold-usa",
+    "platform": "nds",
+    "base_game": "pokemon-heartgold",
+    "channel": "prerelease"
+  },
+  {
+    "id": "ghost-grey-spanish-translation",
+    "title": "Pokemon Ghost Grey Spanish translation",
+    "discovery_url": "https://secava.github.io/secava-parcheador/catalog.json",
+    "manifest_format": "secava",
+    "project": "ghost-grey",
+    "release_id_pattern": "ghost-grey-v[0-9-]+",
+    "asset_pattern": "[a-f0-9]{64}\\.bps",
+    "base_rom": "pokemon-firered-usa-rev0",
+    "platform": "gba",
+    "base_game": "pokemon-firered",
+    "variant_id": "spanish",
+    "languages": [
+      "es"
+    ],
+    "variant_label": "Spanish translation (SeCaVa)",
+    "authors": [
+      "Joey Zeed",
+      "SeCaVa (Spanish translation)"
+    ]
+  },
+  {
+    "id": "crystal-kaizo",
+    "title": "Pokemon Crystal Kaizo",
+    "repository": "CreamElDudJafar/SHF-Kaizo-Patches",
+    "directory": "Crystal Kaizo",
+    "ref": "main",
+    "file_pattern": "(?P<version>Crystal Kaizo)\\.bps",
+    "version_pattern": "(Crystal Kaizo)",
+    "version_source": "patch-sha256",
+    "asset_pattern": ".*\\.bps",
+    "base_rom": "pokemon-crystal-usa-rev1",
+    "platform": "gbc",
+    "base_game": "pokemon-crystal",
+    "authors": [
+      "SinisterHoodedFigure",
+      "CreamElDudJafar (authorized maintenance)"
+    ],
+    "variant_label": "SinisterHoodedFigure authorized update",
+    "save_compat": "incompatible",
+    "save_compat_notes": "Creator warns the 84-slot bag change corrupts existing saves/items. Start a new save; previous saves remain backed up.",
+    "save_compat_source": "https://github.com/CreamElDudJafar/SHF-Kaizo-Patches#readme"
+  },
+  {
+    "id": "emerald-kaizo",
+    "title": "Pokemon Emerald Kaizo",
+    "repository": "CreamElDudJafar/SHF-Kaizo-Patches",
+    "directory": "Emerald Kaizo",
+    "ref": "main",
+    "file_pattern": "Emerald Kaizo (?P<version>[0-9]+(?:\\.[0-9]+)*)\\.bps",
+    "version_pattern": "([0-9]+(?:\\.[0-9]+)*)",
+    "version_source": "patch-sha256",
+    "asset_pattern": ".*\\.bps",
+    "base_rom": "pokemon-emerald-usa",
+    "platform": "gba",
+    "base_game": "pokemon-emerald",
+    "authors": [
+      "SinisterHoodedFigure",
+      "CreamElDudJafar (authorized maintenance)"
+    ],
+    "variant_label": "SinisterHoodedFigure authorized update"
   }
 ]

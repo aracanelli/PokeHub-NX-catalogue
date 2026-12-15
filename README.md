@@ -25,6 +25,10 @@ Built in a temp dir, validated, then swapped in by rename. The replaced catalogu
 
 ## Failure policy
 
+The current allowlist contains 33 creator routes. Continued adapters read Quetzal's selected official build/language from its embedded catalogue, Origin HeartGold's English patch manifest plus current base-CRC evidence, and reviewed translator-project releases from SeCaVa's local patch feed. Base identities, patch digests and declared target hashes are checked; multipart patches remain unsupported. Translation and prerelease channels are explicit, and original-language entries are kept distinct.
+
+`version_source: "patch-sha256"` gives unnumbered mutable patches a full `patch-sha256-<digest>` identity. This is a patch revision, not a fabricated game version. Changed bytes create separate history; unchanged bytes do not announce an update. A cached digest may reuse already validated bytes. `source_label_pattern` plus `source_label_sha1` is reserved for reviewed creator instructions naming an exact game/region/revision independently mapped to a canonical SHA-1; changed or missing evidence fails closed. Curated save incompatibility notes are carried into the client.
+
 December 14 route discovery additionally supports GitHub `directory`/`ref`/`file_pattern` listings (file bytes must match their Git blob SHA), a reviewed `download_url` alongside version-only discovery, exact `download_hosts` for creator CDNs, `archive_member_template` for versioned members in a shared ZIP, and creator `manifest_format: "base-rom-patch"` metadata. Shared ZIPs are downloaded once and every explicitly listed version/member is verified. Manifests bind base SHA-1/CRC/size, patch SHA-256/size and output CRC/size/SHA-1/SHA-256; `asset_template` binds filename to version.
 
 Curated `channel_source: "github"` uses the creator's explicit prerelease flag while retaining the original version label (Mercury's `beta-33` remains named beta-33). An explicit `channel: "prerelease"` keeps ROWE Experimental opt-in. IPS base evidence may come from an immutable tag's `source_sha1_path` or an exact patcher `source_crc32_pattern`; unrelated example CRCs are not accepted.

@@ -203,13 +203,13 @@
       "region": "USA",
       "revision": "1",
       "game_code": null,
-      "size": null,
+      "size": 2097152,
       "crc32": "3358e30a",
       "sha1": "f2f52230b536214ef7c9924f483392993e226cfb",
       "md5": null,
       "source": "https://github.com/pret/pokecrystal",
       "verified": true,
-      "crc32_source": "Hackdex baseRoms.ts (secondary; not cross-checked against the No-Intro DAT)"
+      "crc32_source": "Confirmed source CRC/size from creator Wasteland 1.5 BPS footer: https://z3bra.org/pokerom/wasteland-1.5.bps; Rev1 SHA-1 independently matched to pret/pokecrystal."
     },
     {
       "id": "pokemon-heartgold-usa",

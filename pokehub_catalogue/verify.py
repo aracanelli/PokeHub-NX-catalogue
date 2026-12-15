@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import lzma
 import struct
 import tempfile
 import urllib.request
@@ -48,7 +49,7 @@ def ips_target_size(data: bytes, source_size: int | None = None) -> int | None:
     return int.from_bytes(trailing, "big") if trailing else highest if source_size else None
 
 
-def vcdiff_target_size(data: bytes) -> int:
+def vcdiff_target_size(data: bytes, *, allow_lzma: bool = False) -> int:
     """Check VCDIFF framing against the core's supported windows; no ROM decoding."""
     pos = 4
     def byte():
@@ -73,12 +74,12 @@ def vcdiff_target_size(data: bytes) -> int:
     header = byte()
     if header & ~5:
         raise ValueError("unsupported VCDIFF compression or code table")
-    if header & 1:
-        byte()  # A declared compressor is harmless when every delta indicator is zero.
+    compressor = byte() if header & 1 else 0
     if header & 4:
         length = integer()
         pos += length
     total = 0
+    decoders = [None, None, None]
     while pos < len(data):
         window = byte()
         if window & ~7 or window & 3 == 3:
@@ -90,10 +91,28 @@ def vcdiff_target_size(data: bytes) -> int:
         delta_length = integer()
         delta_start = pos
         target_length = integer()
-        if target_length > CAP or byte():
+        compressed = byte()
+        if target_length > CAP or compressed & ~7 or (compressed and (not allow_lzma or compressor != 2)):
             raise ValueError("unsupported VCDIFF target window or compression")
-        sections = integer() + integer() + integer()
-        pos += (4 if window & 4 else 0) + sections
+        lengths = [integer(), integer(), integer()]
+        pos += 4 if window & 4 else 0
+        for kind, length in enumerate(lengths):
+            end = pos + length
+            if end > len(data) or length > CAP:
+                raise ValueError("invalid VCDIFF section size")
+            if compressed & (1 << kind):
+                expanded = integer()
+                if not 0 < expanded <= CAP or pos > end:
+                    raise ValueError("invalid VCDIFF expanded section size")
+                if decoders[kind] is None:
+                    decoders[kind] = lzma.LZMADecompressor(memlimit=CAP)
+                try:
+                    decoded = decoders[kind].decompress(data[pos:end], max_length=expanded + 1)
+                except (lzma.LZMAError, EOFError) as ex:
+                    raise ValueError("invalid VCDIFF LZMA section") from ex
+                if len(decoded) != expanded or decoders[kind].unused_data:
+                    raise ValueError("VCDIFF LZMA section size mismatch")
+            pos = end
         if pos > len(data) or pos - delta_start != delta_length:
             raise ValueError("invalid VCDIFF delta lengths")
         total += target_length
