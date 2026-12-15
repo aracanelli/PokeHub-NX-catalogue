@@ -125,8 +125,8 @@ class DeveloperProvider(Provider):
             asset = assets[0]
             if game.get("format") == "ips":
                 source = release.get("base_evidence") or release.get("body") or ""
-                if game.get("source_sha1_path"):
-                    source_url = f"https://raw.githubusercontent.com/{repo}/{quote(tag, safe='')}/{quote(game['source_sha1_path'], safe='/')}"
+                if game.get("source_sha1_path") or (game.get("source_evidence_url") and not game.get("source_label_pattern")):
+                    source_url = game.get("source_evidence_url") or f"https://raw.githubusercontent.com/{repo}/{quote(tag, safe='')}/{quote(game['source_sha1_path'], safe='/')}"
                     source_response = ctx.http.get(source_url)
                     if source_response.status != 200:
                         raise HttpError("creator base hash file unavailable")

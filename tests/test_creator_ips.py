@@ -44,10 +44,16 @@ def test_ips_framing_rejects_truncated_payloads_and_preserves_unknown_base_size(
             ips_target_size(invalid)
 
 
-def test_ips_source_hash_can_come_from_immutable_creator_tag_file(tmp_path):
+@pytest.mark.parametrize('separate_evidence_url',[False,True])
+def test_ips_source_hash_can_come_from_immutable_creator_tag_file(tmp_path,separate_evidence_url):
     import hashlib
     game,base,release,routes=setup(tmp_path)
     game.update(format='ips',source_sha1_path='roms.sha1',source_sha1_pattern=r'^([a-f0-9]{40}) \*source\.gbc$',asset_pattern=r'test\.ips')
+    evidence_url='https://raw.githubusercontent.com/creator/test/v2.0/roms.sha1'
+    if separate_evidence_url:
+        game.pop('source_sha1_path')
+        evidence_url='https://raw.githubusercontent.com/creator/bases/main/roms.sha1'
+        game['source_evidence_url']=evidence_url
     base['sha1']='a'*40
     patch=b'PATCHEOF'
     asset=release['assets'][0]
@@ -55,5 +61,8 @@ def test_ips_source_hash_can_come_from_immutable_creator_tag_file(tmp_path):
                  browser_download_url=asset['browser_download_url'].replace('.bps','.ips'))
     routes.update({asset['browser_download_url']:(200,patch),
         'https://api.github.com/repos/creator/test/releases?per_page=10':(200,json.dumps([release])),
-        'https://raw.githubusercontent.com/creator/test/v2.0/roms.sha1':(200,base['sha1']+' *source.gbc\n')})
+        evidence_url:(200,base['sha1']+' *source.gbc\n')})
     assert DeveloperProvider().fetch_game(FetchContext(http=make_http(routes)),game,base).data['versions'][0]['verified']
+    routes[evidence_url]=(200,'b'*40+' *source.gbc\n')
+    with pytest.raises(HttpError):
+        DeveloperProvider().fetch_game(FetchContext(http=make_http(routes)),game,base)

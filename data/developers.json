@@ -426,5 +426,30 @@
     "base_rom": "pokemon-firered-usa-rev0",
     "platform": "gba",
     "base_game": "pokemon-firered"
+  },
+  {
+    "id": "blue-kaizo",
+    "title": "Pokemon Blue Kaizo",
+    "repository": "CreamElDudJafar/SHF-Kaizo-Patches",
+    "directory": "Blue Kaizo",
+    "ref": "main",
+    "file_pattern": "(?P<version>Blue Kaizo)\\.ips",
+    "version_pattern": "(Blue Kaizo)",
+    "version_source": "patch-sha256",
+    "asset_pattern": "Blue Kaizo\\.ips",
+    "source_evidence_url": "https://raw.githubusercontent.com/CreamElDudJafar/Pokemon-Blue-Kaizo/master/roms.sha1",
+    "source_sha1_pattern": "^([a-f0-9]{40})\\s+\\*pokeblue\\.gbc$",
+    "format": "ips",
+    "base_rom": "pokemon-blue-english",
+    "base_game": "pokemon-blue",
+    "platform": "gbc",
+    "authors": [
+      "SinisterHoodedFigure",
+      "CreamElDudJafar (authorized maintenance)"
+    ],
+    "variant_label": "Original graphics, authorized 2026 maintenance",
+    "save_compat": "potentially_incompatible",
+    "save_compat_notes": "Creator warns the 50-slot bag can replace/remove old bag items. Existing saves and ROMs remain backed up; a fresh save avoids inherited bag corruption.",
+    "save_compat_source": "https://github.com/CreamElDudJafar/SHF-Kaizo-Patches#readme"
   }
 ]

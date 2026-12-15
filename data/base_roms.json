@@ -322,6 +322,21 @@
       "verified": false,
       "source": "https://codeberg.org/Alphapenguin42/unbound-za-megas",
       "crc32_source": "Creator README declares exact required Unbound version/CRC; BPS source footer confirms CRC and size. SHA-1 unknown."
+    },
+    {
+      "id": "pokemon-blue-english",
+      "game": "pokemon-blue",
+      "name": "Pokémon Blue Version (English)",
+      "platform": "gbc",
+      "region": "English",
+      "revision": null,
+      "size": null,
+      "crc32": null,
+      "sha1": "d7037c83e1ae5b39bde3c30787637ba1d4c48ce2",
+      "md5": null,
+      "source": "https://github.com/pret/pokered/blob/master/roms.sha1",
+      "verified": true,
+      "notes": "Canonical English Blue SHA-1 matches authorized Blue Kaizo maintainer roms.sha1. Size and CRC are unknown; not inferred from another game."
     }
   ]
 }
