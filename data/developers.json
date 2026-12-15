@@ -288,6 +288,7 @@
     "discovery_url": "https://z3bra.org/pokerom/",
     "download_pattern": "href=\"(?P<file>https://z3bra\\.org/pokerom/wasteland-(?P<version>[0-9]+(?:\\.[0-9]+)*)\\.bps)\"",
     "asset_pattern": "wasteland-[0-9.]+\\.bps",
+    "all_listed_releases": true,
     "base_rom": "pokemon-crystal-usa-rev1",
     "platform": "gbc",
     "base_game": "pokemon-crystal"
@@ -411,5 +412,19 @@
       "CreamElDudJafar (authorized maintenance)"
     ],
     "variant_label": "SinisterHoodedFigure authorized update"
+  },
+  {
+    "id": "radical-red",
+    "title": "Pokemon Radical Red",
+    "discovery_url": "https://patch.radicalred.net/",
+    "download_pattern": "file:\\s*'(?P<file>\\./patches/(?P<version>[0-9]+(?:\\.[0-9]+)*[a-z]?)\\.zip)',\\s*name:\\s*'Radical Red v[0-9.a-z]+'",
+    "version_pattern": "([0-9]+(?:\\.[0-9]+)*[a-z]?)",
+    "asset_pattern": "[0-9.a-z]+\\.zip",
+    "archive_member_pattern": "[^/]+\\.ups",
+    "all_listed_releases": true,
+    "release_limit": 3,
+    "base_rom": "pokemon-firered-usa-rev0",
+    "platform": "gba",
+    "base_game": "pokemon-firered"
   }
 ]

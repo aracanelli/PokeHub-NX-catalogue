@@ -24,7 +24,7 @@ def test_mutable_unnumbered_release_tracks_patch_changes_and_preserves_identific
     first_version=first.data['versions'][0]
     assert first_version['version']=='patch-sha256-'+hashlib.sha256(routes[url][1]).hexdigest()
     assert first_version['channel']=='stable'
-    assert 'No numbered upstream' in first_version['notes']
+    assert 'checksum-based patch revision' in first_version['notes']
     previous={'test':{**first.data,'provenance':{'versions':'developer'},
                       'sources':[{'provider':'developer','external_id':'test'}]}}
     unchanged_http=make_http(routes)

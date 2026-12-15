@@ -35,48 +35,7 @@
       "provider": "manual"
     }
   ],
-  "versions": [
-    {
-      "version": "4.1",
-      "channel": "stable",
-      "date": null,
-      "changelog": null,
-      "changelog_url": null,
-      "save_compat": "unknown",
-      "save_compat_notes": "No official statement found; back up your .sav before updating.",
-      "save_compat_source": null,
-      "migration": null,
-      "variants": [
-        {
-          "id": "standard",
-          "label": "Standard",
-          "default": true,
-          "install": {
-            "type": "patch",
-            "base_roms": [
-              "pokemon-firered-usa-rev0"
-            ],
-            "steps": [
-              {
-                "format": "ups",
-                "url": "https://patch.radicalred.net/patches/4.1.zip",
-                "archive_member": "4.1.ups",
-                "sha256": "0413e4c4072fe03e909c65d737d94ef1bb30b91ef8c1b673c5b3e8c22e85102a",
-                "size": 12544235
-              }
-            ],
-            "output_sha1": null,
-            "output_ext": "gba",
-            "output_crc32": "fba55dd8",
-            "output_size": 33554432
-          }
-        }
-      ],
-      "verified": true,
-      "provider": "manual",
-      "notes": "Release date unknown (the zip's server upload time is 2024-03-22, not necessarily the release date). Base ROM confirmed by the patch itself (run `verify`). Verified: UPS footer source CRC32 dd88761c == declared base ROM pokemon-firered-usa-rev0; patch CRC32 ok; sha256 0413e4c4072f..., 12544235 bytes."
-    }
-  ],
+  "versions": [],
   "runtime": {
     "recommended": "retroarch:mgba",
     "compat": [

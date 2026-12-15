@@ -96,8 +96,10 @@ class DeveloperProvider(Provider):
                                     "browser_download_url": url, "size": None}]})
             # A page's newest numeric version is selected; verified history is retained below.
             ordered = order_versions([{"version": r["tag_name"], "release": r} for r in releases])
-            releases = ([r["release"] for r in ordered] if game.get("archive_member_template") else
+            releases = ([r["release"] for r in ordered] if game.get("archive_member_template") or game.get("all_listed_releases") else
                         [ordered[0]["release"]] if ordered else [])
+            if game.get("release_limit"):
+                releases = releases[:max(1, min(10, int(game["release_limit"])))]
         previous = ctx.previous_fields(self.id, game["id"])
         manifest = None
         if game.get("release_manifest_url"):
@@ -183,6 +185,8 @@ class DeveloperProvider(Provider):
                 old["changelog"] = (release.get("body") or "")[:16000]
                 old["changelog_url"] = release["html_url"]
                 old["date"] = (release.get("published_at") or "")[:10] or None
+                if revision:
+                    old["notes"] = old.get("notes", "").replace("No numbered upstream game version. This patch revision", "This checksum-based patch revision")
                 for field in ("save_compat", "save_compat_notes", "save_compat_source"):
                     if field in game:
                         old[field] = game[field]
@@ -268,7 +272,7 @@ class DeveloperProvider(Provider):
             if member:
                 install["steps"][0]["archive_member"] = member
             if revision:
-                notes = "No numbered upstream game version. This patch revision is its exact SHA-256; observed revision history determines updates. " + notes
+                notes = "This checksum-based patch revision is its exact SHA-256; observed revision history determines updates. Source label: " + tag + ". " + notes
             versions[version] = {"version": version,
                 "channel": channel,
                 "date": (release.get("published_at") or "")[:10] or None,

@@ -46,6 +46,15 @@ def load(out, rel):
     return json.loads((v1(out) / rel).read_text(encoding="utf-8"))
 
 
+def synthetic_patch_game(data_dir):
+    game=json.loads((data_dir/'games/radical-red.json').read_text(encoding='utf-8'))
+    game['versions']=[{'version':'test','channel':'stable','save_compat':'unknown','verified':False,
+        'notes':'Synthetic patch fixture, not a real release.',
+        'variants':[{'id':'standard','default':True,'install':{'type':'patch','base_roms':['pokemon-firered-usa-rev0'],
+            'output_ext':'gba','steps':[{'format':'ups','url':'https://patch.example/test.ups'}]}}]}]
+    return game
+
+
 def test_offline_seed_build_validates_and_hashes(tmp_path):
     from pokehub_catalogue.cli import main
     assert main(["build", "--out", str(tmp_path / "dist"), "--offline"]) == 0
@@ -58,7 +67,7 @@ def test_offline_seed_build_validates_and_hashes(tmp_path):
     by = {g["id"]: g for g in idx["games"]}
     for gid, g in by.items():
         assert sha256((v1(tmp_path / "dist") / "games" / f"{gid}.json").read_bytes()) == g["detail_sha256"]
-    assert by["radical-red"]["installable"] is True and by["radical-red"]["latest"] == "4.1"
+    assert by["radical-red"]["installable"] is False and by["radical-red"]["latest"] is None
     assert not any(by[g]["installable"] for g in ("generation-3-evolved", "origin-heartgold", "infinite-fusion"))
     assert by["infinite-fusion"]["runtime_status"] is None
     assert {p["id"]: p["status"] for p in m["providers"]}["pokesmith"] == "skipped"
@@ -66,8 +75,9 @@ def test_offline_seed_build_validates_and_hashes(tmp_path):
 
 def test_seed_facts_not_invented(data_dir):
     rr = json.loads((data_dir / "games" / "radical-red.json").read_text(encoding="utf-8"))
-    assert rr["versions"][0]["save_compat"] == "unknown"
-    assert rr["versions"][0]["variants"][0]["install"]["steps"][0]["url"] == "https://patch.radicalred.net/patches/4.1.zip"
+    assert rr['versions']==[]  # automatic discovery owns versions, including future releases
+    route=next(g for g in json.loads((data_dir/'developers.json').read_text()) if g['id']=='radical-red')
+    assert route['discovery_url']=='https://patch.radicalred.net/'
     g3 = json.loads((data_dir / "games" / "generation-3-evolved.json").read_text(encoding="utf-8"))
     assert g3["versions"] == []  # creator provider owns releases; manual seeds must not mask newer versions
     assert any(l["kind"] == "hackdex" for l in g3["links"])
@@ -78,7 +88,7 @@ def test_seed_facts_not_invented(data_dir):
 
 def test_schema_rejects_http_url(tmp_path, data_dir):
     p = data_dir / "games" / "radical-red.json"
-    d = json.loads(p.read_text(encoding="utf-8"))
+    d = synthetic_patch_game(data_dir)
     d["versions"][0]["variants"][0]["install"]["steps"][0]["url"] = "http://insecure.test/x.zip"
     p.write_text(json.dumps(d), encoding="utf-8")
     with pytest.raises(ValidationError):
@@ -207,7 +217,7 @@ def test_verify_footer_and_base_match(tmp_path, data_dir):
         zf.write(patch, "4.1.ups")
     info = verify.analyze(z, None)
     assert info["format"] == "ups" and info["src_crc32"] == "dd88761c" and info["patch_crc_ok"] and info["archive_member"] == "4.1.ups"
-    game = json.loads((data_dir / "games" / "radical-red.json").read_text(encoding="utf-8"))
+    game = synthetic_patch_game(data_dir)
     game["versions"][0]["verified"] = False
     game["versions"][0]["variants"][0]["install"]["steps"][0]["sha256"] = None
     roms = json.loads((data_dir / "base_roms.json").read_text(encoding="utf-8"))["roms"]
@@ -226,7 +236,7 @@ def test_verify_mismatch_does_not_verify(tmp_path, data_dir):
     from pokehub_catalogue import verify
     z = tmp_path / "p.ups"
     z.write_bytes(make_ups(0x00000001))
-    game = json.loads((data_dir / "games" / "radical-red.json").read_text(encoding="utf-8"))
+    game = synthetic_patch_game(data_dir)
     game["versions"][0]["verified"] = False
     game["versions"][0]["notes"] = ""
     game["versions"][0]["variants"][0]["install"]["steps"][0]["sha256"] = None
